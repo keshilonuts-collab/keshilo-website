@@ -26,9 +26,10 @@ Browser (untrusted) → Next.js server (trusted, holds secrets) → Supabase (Po
 | 13 | Open redirect / unsafe links | Login `next` param must be a same-site path; banner links must start with `/`; tracking links must be `https://`; Instagram permalinks must be instagram.com | — |
 | 14 | Secret leakage | Service-role key, Razorpay secret, Instagram token only in server env (`server-only` modules); `.env*` git-ignored | Never paste keys in chats or screenshots |
 | 15 | Direct database access with the public anon key | RLS on every table; back-office tables admin-only; sensitive SQL functions revoked from `anon`/`authenticated` | Re-run schema after changes |
-| 16 | Clickjacking / sniffing | `X-Frame-Options: DENY`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy | A strict CSP can be added after Razorpay is live |
+| 16 | Clickjacking / sniffing / injected scripts | Content-Security-Policy (own scripts + Razorpay only; data only to Supabase/Razorpay), `X-Frame-Options: DENY`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy | CSP still allows inline scripts (Next.js needs them) |
 | 17 | Fake reviews / false claims | Reviews require approval; admin-added reviews need a “real customer” confirmation and are marked; no invented prices, ratings, licences or health claims in code | Owner responsibility |
-| 18 | Vulnerable dependencies | Pinned versions | Run `npm audit` before each deploy |
+| 18 | Vulnerable dependencies | Updated: Next 15.5.29, zod 4.6.7, supabase-js 2.119, postcss 8.5.34 | Next.js still bundles an older PostCSS that only processes our own CSS at build time; fixed only in Next 16. Run `npm audit` before each deploy |
+| 19 | Oversized / malformed requests | JSON bodies capped (16 KB checkout/coupon, 4 KB verify, 1 MB webhook) before parsing; zod limits on every field | — |
 
 ## Tests run (local)
 - SQL: schema runs twice cleanly; coupon limit; stock deduct once / restore once; rate limit; constraint rejects invalid category and MRP < price; anon cannot read orders/coupons/logs or call `set_order_status`.

@@ -19,13 +19,13 @@ export function QuickAdd({ p }: { p: Product }) {
         <div className="flex gap-1" role="radiogroup" aria-label="Pack size">
           {buyable.map((v) => (
             <button key={v.sku} type="button" role="radio" aria-checked={sku === v.sku} onClick={() => setSku(v.sku)}
-              className={`flex-1 rounded-full border px-1 py-1 text-[11px] font-semibold transition ${sku === v.sku ? "border-forest bg-forest text-cream" : "border-line text-forest hover:border-forest"}`}>
+              className={`min-h-[34px] flex-1 rounded-full border px-1 text-[12px] font-semibold transition ${sku === v.sku ? "border-forest bg-forest text-cream" : "border-line text-forest hover:border-forest"}`}>
               {v.label.replace(" ", "")}
             </button>
           ))}
         </div>
       )}
-      <button type="button" onClick={() => sku && add(sku)} className="btn-primary min-h-[40px] w-full px-3 text-[13px]">Add to Cart</button>
+      <button type="button" onClick={() => sku && add(sku)} className="btn-primary min-h-[42px] w-full px-3 text-[14px]">Add to Cart</button>
     </div>
   );
 }

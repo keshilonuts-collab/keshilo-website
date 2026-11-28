@@ -26,12 +26,12 @@ body {
   .eyebrow { @apply inline-flex items-center gap-3 font-display text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-dark; }
   .eyebrow::before, .eyebrow::after { content: ""; @apply h-px w-6 bg-gold; }
   .h-display { @apply font-display font-bold tracking-wide text-forest; }
-  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold tracking-wide transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn { @apply inline-flex min-h-[48px] select-none items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold tracking-wide transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply btn bg-forest text-cream hover:bg-forest-deep; }
   .btn-gold { @apply btn bg-gradient-to-b from-gold-light to-gold text-forest-ink hover:brightness-105; }
   .btn-outline { @apply btn border border-forest text-forest hover:bg-forest hover:text-cream; }
   .card { @apply rounded-2xl border border-line bg-white/70; }
-  .field { @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30; }
+  .field { @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-[16px] outline-none transition sm:text-[15px] focus:border-gold focus:ring-2 focus:ring-gold/30; }
   .label { @apply mb-1.5 block text-[13px] font-semibold text-muted; }
   .gold-text { background: linear-gradient(170deg, #fff1be 0%, #e6c46c 30%, #b88a33 55%, #f0d68e 75%, #a57629 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .prose-k p { @apply mb-3 leading-relaxed text-muted; }

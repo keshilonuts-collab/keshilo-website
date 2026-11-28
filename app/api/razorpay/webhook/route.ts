@@ -16,7 +16,9 @@ type Event = {
 // Set this URL in Razorpay Dashboard -> Webhooks: https://<your-domain>/api/razorpay/webhook
 // Events: payment.captured, payment.failed, order.paid
 export async function POST(req: Request) {
+  if (Number(req.headers.get("content-length") ?? "0") > 1_000_000) return NextResponse.json({ error: "too large" }, { status: 413 });
   const raw = await req.text();
+  if (raw.length > 1_000_000) return NextResponse.json({ error: "too large" }, { status: 413 });
   const signature = req.headers.get("x-razorpay-signature") ?? "";
   if (!verifyWebhookSignature(raw, signature)) return NextResponse.json({ error: "bad signature" }, { status: 400 });
 

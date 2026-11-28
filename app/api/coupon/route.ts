@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { buildLines, OrderError, previewCoupon } from "@/lib/orders";
-import { rateLimit } from "@/lib/security";
+import { rateLimit, readJson } from "@/lib/security";
 import { adminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ const schema = z.object({
 /** Shows the discount a coupon would give. The real discount is applied at checkout. */
 export async function POST(req: Request) {
   if (!(await rateLimit("coupon", 20, 600))) return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
-  const parsed = schema.safeParse(await req.json().catch(() => null));
+  const parsed = schema.safeParse(await readJson(req));
   if (!parsed.success) return NextResponse.json({ error: "Enter a valid code." }, { status: 400 });
   if (!adminClient()) return NextResponse.json({ error: "Coupons are not available yet." }, { status: 400 });
   try {

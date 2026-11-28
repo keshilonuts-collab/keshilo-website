@@ -5,6 +5,7 @@ import { QtyStepper } from "@/components/cart/QtyStepper";
 import { Price } from "@/components/Price";
 import { WhatsAppIcon } from "@/components/Icons";
 import { whatsappUrl } from "@/lib/config";
+import { rupees } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
 export function BuyBox({ product, whatsapp }: { product: Product; whatsapp: string }) {
@@ -35,6 +36,15 @@ export function BuyBox({ product, whatsapp }: { product: Product; whatsapp: stri
         </div>
       </fieldset>
       <p className="text-[13px] text-muted">SKU: <span className="font-mono">{v.sku}</span> · {!priced ? "Price coming soon" : inStock ? (v.stock <= 5 ? <b className="text-gold-dark">Only {v.stock} left</b> : <span className="text-forest">In stock</span>) : <b className="text-red-700">Out of stock</b>}</p>
+      {priced && inStock && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(0,0,0,.08)] backdrop-blur lg:hidden">
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[12px] text-muted">{product.name} · {v.label}</p>
+            <p className="font-bold tabular-nums text-forest">{rupees(v.pricePaise! * qty)}</p>
+          </div>
+          <button type="button" onClick={() => { if (add(v.sku, qty)) setAdded(true); }} className="btn-primary min-h-[46px] px-6">{added ? "Add more" : "Add to Cart"}</button>
+        </div>
+      )}
       {priced && inStock ? (
         <div className="flex flex-wrap items-center gap-3">
           <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, Math.min(max, q)))} max={max} />

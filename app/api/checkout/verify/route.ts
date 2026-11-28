@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { verifySchema } from "@/lib/checkout-schema";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 import { adminClient } from "@/lib/supabase/server";
+import { rateLimit, readJson } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const parsed = verifySchema.safeParse(await req.json().catch(() => null));
+  if (!(await rateLimit("verify", 30, 600))) return NextResponse.json({ error: "Too many attempts" }, { status: 429 });
+  const parsed = verifySchema.safeParse(await readJson(req, 4096));
   if (!parsed.success) return NextResponse.json({ error: "Invalid payment details" }, { status: 400 });
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data;
 

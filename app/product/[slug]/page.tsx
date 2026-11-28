@@ -64,7 +64,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <section className="wrap py-6 sm:py-8">
+      <section className="wrap pb-6 pt-6 sm:py-8">
         <nav className="mb-5 text-[13px] text-muted" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-forest">Home</Link> / <Link href={`/category/${product.category}`} className="hover:text-forest">{CATEGORY_LABEL[product.category]}</Link> / <span className="text-ink">{product.name}</span>
         </nav>

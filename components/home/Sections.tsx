@@ -15,7 +15,7 @@ export function SectionTitle({ eyebrow, title, href, link = "View all" }: { eyeb
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2 className="h-display mt-2 text-2xl sm:text-3xl">{title}</h2>
       </div>
-      {href && <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-forest hover:text-gold-dark">{link}<ArrowIcon className="h-4 w-4" /></Link>}
+      {href && <Link href={href} className="inline-flex min-h-[40px] shrink-0 items-center gap-1 text-[14px] font-semibold text-forest hover:text-gold-dark">{link}<ArrowIcon className="h-4 w-4" /></Link>}
     </div>
   );
 }

@@ -5,7 +5,8 @@ import { adminClient } from "./supabase/server";
 /** Best-effort client IP (Vercel sets x-forwarded-for). */
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim().slice(0, 64);
+  // Vercel sets x-real-ip / x-forwarded-for itself (clients cannot override them there).
+  return (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim().slice(0, 64);
 }
 
 const memory = new Map<string, { start: number; hits: number }>();
@@ -30,4 +31,16 @@ export async function rateLimit(bucket: string, max: number, windowSeconds: numb
   }
   cur.hits += 1;
   return cur.hits <= max;
+}
+
+/**
+ * Reads a JSON body with a hard size cap (default 16 KB) so oversized
+ * requests are rejected before parsing/validation. Returns null if too big or invalid.
+ */
+export async function readJson(req: Request, maxBytes = 16_384): Promise<unknown | null> {
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > maxBytes) return null;
+  const text = await req.text().catch(() => "");
+  if (!text || text.length > maxBytes) return null;
+  try { return JSON.parse(text); } catch { return null; }
 }

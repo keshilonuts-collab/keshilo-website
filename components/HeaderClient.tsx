@@ -20,7 +20,7 @@ export function HeaderSearch({ autoFocus = false, onDone }: { autoFocus?: boolea
     <form role="search" className="relative mx-auto w-full max-w-xl" onSubmit={(e) => { e.preventDefault(); onDone?.(); router.push(`/shop?q=${encodeURIComponent(q.trim())}`); }}>
       <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" />
       <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search almonds, cashews, combos…" maxLength={60} aria-label="Search products"
-        className="h-11 w-full rounded-full border border-white/10 bg-white pl-11 pr-24 text-[15px] text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30" />
+        className="h-11 w-full rounded-full border border-white/10 bg-white pl-11 pr-24 text-[16px] text-ink sm:text-[15px] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30" />
       <button type="submit" className="absolute right-1 top-1 h-9 rounded-full bg-gold px-4 text-[13px] font-semibold text-forest-ink hover:bg-gold-light">Search</button>
     </form>
   );

@@ -31,7 +31,7 @@ export function Shutter() {
   }, []);
 
   return (
-    <section ref={root} className="shutter relative h-[175vh] bg-forest-ink md:h-[190vh]" aria-label="Keshilo range">
+    <section ref={root} className="shutter relative h-[150vh] bg-forest-ink md:h-[190vh]" aria-label="Keshilo range">
       <div className="sticky top-0 h-screen overflow-hidden">
         {/* Revealed: the range */}
         <div className="absolute inset-0">

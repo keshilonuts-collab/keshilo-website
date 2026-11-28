@@ -30,6 +30,17 @@ const FIELDS = [
 type Form = Record<(typeof FIELDS)[number]["id"], string>;
 const EMPTY: Form = { name: "", phone: "", email: "", line1: "", line2: "", city: "", pincode: "", state: "" };
 
+/** UUID v4 — crypto.randomUUID only exists on https/localhost, so fall back (e.g. testing on a phone over LAN). */
+function newKey(): string {
+  const c: Crypto = globalThis.crypto;
+  if (typeof c.randomUUID === "function") return c.randomUUID();
+  const b = new Uint8Array(16);
+  c.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 function loadRazorpay(): Promise<boolean> {
   return new Promise((resolve) => {
     if (window.Razorpay) return resolve(true);
@@ -64,7 +75,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
 
   // New idempotency key whenever the order changes; same key for retries of the same order.
   const sig = JSON.stringify([lines, form, coupon.code, note, gift]);
-  useEffect(() => { key.current = crypto.randomUUID(); }, [sig]);
+  useEffect(() => { key.current = newKey(); }, [sig]);
 
   const discount = Math.min(coupon.discount, subtotal);
   const shipping = shippingFor(subtotal - discount, shop);
@@ -239,6 +250,17 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
         )}
         <p className="text-center text-[12px] text-muted">Prices and stock are re-checked on our server.</p>
       </aside>
+
+      {/* Mobile: total + place order always reachable */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(0,0,0,.08)] backdrop-blur lg:hidden">
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="text-[12px] text-muted">Total</p>
+          <p className="text-lg font-bold tabular-nums text-forest">{rupees(total)}</p>
+        </div>
+        <button type="submit" disabled={busy} className={`btn min-h-[46px] px-5 text-white ${shop.online ? "bg-forest" : "bg-[#25D366]"}`}>
+          {shop.online ? <>{busy ? "Please wait…" : "Pay now"}</> : <><WhatsAppIcon />{busy ? "Saving…" : "Place order"}</>}
+        </button>
+      </div>
     </form>
   );
 }

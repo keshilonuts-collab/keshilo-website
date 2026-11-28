@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/checkout-schema";
 import { STORE, whatsappUrl } from "@/lib/config";
-import { buildLines, OrderError, tempReference, totals, whatsappMessage } from "@/lib/orders";
+import { buildLines, OrderError, tempReference, totals, whatsappMessage, type OrderLine } from "@/lib/orders";
 import { razorpay } from "@/lib/razorpay";
-import { rateLimit } from "@/lib/security";
+import { rateLimit, readJson } from "@/lib/security";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import { adminClient, currentUser } from "@/lib/supabase/server";
 
@@ -22,7 +22,7 @@ const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) 
 export async function POST(req: Request) {
   if (!(await rateLimit("checkout", 12, 600))) return fail("Too many attempts. Please wait a few minutes.", 429);
 
-  const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
+  const parsed = checkoutSchema.safeParse(await readJson(req));
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     return fail(first?.message ?? "Invalid details", 400, { field: first?.path.join(".") });
@@ -38,12 +38,23 @@ export async function POST(req: Request) {
   if (db) {
     const { data: existing } = await db
       .from("orders")
-      .select("order_number,razorpay_order_id,total_paise,status,payment_method")
+      .select("order_number,razorpay_order_id,total_paise,subtotal_paise,discount_paise,shipping_paise,coupon_code,customer_name,phone,address,customer_note,status,payment_method,order_items(sku,product_slug,name,label,price_paise,qty)")
       .eq("idempotency_key", idempotencyKey)
       .maybeSingle();
     if (existing) {
       if (existing.payment_method === "razorpay" && existing.razorpay_order_id && ["pending", "failed"].includes(existing.status)) {
         return NextResponse.json({ mode: "razorpay", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, razorpayOrderId: existing.razorpay_order_id, amount: existing.total_paise, orderNumber: existing.order_number });
+      }
+      if (existing.payment_method === "whatsapp") {
+        // Same order submitted twice (double tap / slow network): give back the same WhatsApp message.
+        const a = existing.address as { line1: string; line2?: string; city: string; state: string; pincode: string };
+        const t = { subtotal: existing.subtotal_paise, discount: existing.discount_paise, shipping: existing.shipping_paise, giftBag: 0, total: existing.total_paise };
+        t.giftBag = Math.max(0, t.total - (t.subtotal - t.discount + t.shipping));
+        const text = whatsappMessage({
+          orderNumber: existing.order_number, lines: existing.order_items as OrderLine[], t, coupon: existing.coupon_code ?? undefined,
+          customer: { name: existing.customer_name, phone: existing.phone, ...a }, note: existing.customer_note,
+        });
+        return NextResponse.json({ mode: "whatsapp", orderNumber: existing.order_number, waUrl: whatsappUrl(settings.whatsapp, text), total: existing.total_paise });
       }
       return fail("This order was already placed. Refresh the page to start a new one.", 409, { orderNumber: existing.order_number });
     }
