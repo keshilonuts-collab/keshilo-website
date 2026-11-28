@@ -11,7 +11,7 @@ import { SectionTitle } from "./Sections";
 
 const NEED_IMG: Record<Need, string> = {
   everyday: "/images/mix-bowl.webp",
-  gifting: "/images/pouches.webp",
+  gifting: "/images/gifting.webp",
   vrat: "/images/dates.webp",
   baking: "/images/raisins.webp",
 };
@@ -129,7 +129,7 @@ export function BulkBand() {
           <p className="mt-3 text-cream/75">Tell us the occasion and quantity. We’ll share options and a quote on WhatsApp or email.</p>
           <Link href="/bulk-order" className="btn-gold mt-6">Send a bulk enquiry <ArrowIcon className="h-4 w-4" /></Link>
         </div>
-        <Image src="/images/pouches.webp" alt="" width={600} height={364} className="pointer-events-none absolute -right-24 bottom-0 hidden w-[55%] max-w-[560px] rounded-tl-3xl opacity-90 md:block" />
+        <Image src="/images/gifting-wide.webp" alt="" width={1200} height={800} className="pointer-events-none absolute -right-10 bottom-0 hidden w-[48%] max-w-[520px] rounded-tl-3xl opacity-95 md:block" />
       </div>
     </section>
   );

@@ -28,7 +28,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <section style={{ background: m.color, color: m.text }}>
         <div className="wrap flex items-center gap-5 py-8 sm:py-10">
           <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl shadow-lg sm:h-36 sm:w-28">
-            <Image src={m.pouch} alt={`${m.pack} pouch (packaging mockup)`} fill sizes="112px" className="object-cover" priority />
+            <Image src={m.pouch} alt={`${m.pack} (packaging mockup)`} fill sizes="112px" className="object-cover" priority />
           </div>
           <div>
             <p className="font-display text-[11px] uppercase tracking-[0.3em] opacity-80">Category</p>
