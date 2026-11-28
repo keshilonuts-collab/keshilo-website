@@ -55,3 +55,9 @@ body {
 .marquee { animation: marquee 32s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* Tota banner: no frame — the clip's edges dissolve into the banner. */
+.tota-blend {
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 52% 55%, #000 50%, transparent 92%);
+  mask-image: radial-gradient(ellipse 62% 60% at 52% 55%, #000 50%, transparent 92%);
+}

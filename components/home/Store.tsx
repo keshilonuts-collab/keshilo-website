@@ -67,7 +67,7 @@ export function TotaPromo({ giftBag }: { giftBag: { enabled: boolean; paise: num
     : "Pick a pouch or a combo, add a note, and we’ll pack it to impress.";
   return (
     <section className="wrap pt-10 sm:pt-14">
-      <div className="relative grid items-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#FFF4D6] via-cream to-[#F3E3B5] p-6 sm:grid-cols-[1fr_auto] sm:p-10">
+      <div className="relative grid items-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#F7EFDF] via-[#E6D6BA] to-[#D2C0A2] p-6 sm:bg-gradient-to-r sm:via-[#E8D9BE] sm:grid-cols-[1fr_auto] sm:p-10">
         <div className="relative z-10 max-w-xl">
           <p className="eyebrow">Tota says</p>
           <h2 className="h-display mt-2 text-2xl sm:text-4xl">{title}</h2>
