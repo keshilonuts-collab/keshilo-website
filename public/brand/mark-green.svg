@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 410"><defs>
+<linearGradient id="gy" x1="0" y1="0" x2="0.35" y2="1">
+  <stop offset="0" stop-color="#FFF1BE"/><stop offset=".22" stop-color="#EBCB76"/><stop offset=".5" stop-color="#BE8F38"/>
+  <stop offset=".72" stop-color="#F0D68E"/><stop offset="1" stop-color="#A57629"/></linearGradient>
+<linearGradient id="gry" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#FFF4C8"/><stop offset=".3" stop-color="#D9B25C"/><stop offset=".55" stop-color="#9E7426"/><stop offset=".8" stop-color="#F3DA93"/><stop offset="1" stop-color="#B48631"/></linearGradient>
+<linearGradient id="gny" x1="0" y1="0" x2="0.3" y2="1">
+  <stop offset="0" stop-color="#3B7A3E"/><stop offset=".5" stop-color="#1E5226"/><stop offset="1" stop-color="#123A1A"/></linearGradient>
+<radialGradient id="nuty" cx=".38" cy=".35" r=".8">
+  <stop offset="0" stop-color="#EBB06E"/><stop offset=".5" stop-color="#C37A38"/><stop offset="1" stop-color="#7E4318"/></radialGradient>
+<linearGradient id="lfy" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#6DAA55"/><stop offset=".55" stop-color="#3C7A38"/><stop offset="1" stop-color="#21532A"/></linearGradient>
+<radialGradient id="bgy" cx=".5" cy=".42" r=".65">
+  <stop offset="0" stop-color="#1D4A2C"/><stop offset=".7" stop-color="#0F311C"/><stop offset="1" stop-color="#0A2414"/></radialGradient>
+<radialGradient id="cry" cx=".5" cy=".45" r=".65">
+  <stop offset="0" stop-color="#FFFCF3"/><stop offset=".75" stop-color="#F8F0DE"/><stop offset="1" stop-color="#EFE3C8"/></radialGradient>
+<filter id="shy" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".35"/></filter>
+<filter id="shly" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#5a4a20" flood-opacity=".25"/></filter>
+</defs><g>
+<path fill="url(#gny)" stroke="url(#gy)" stroke-width="2.4" stroke-linejoin="round" d="M10 12 H214 V24 C182 24 160 30 154 46 V356 C154 372 166 380 192 382 V396 H10 V382 C36 380 50 372 50 356 V46 C50 30 38 24 10 24 Z"/>
+<path fill="url(#gny)" stroke="url(#gy)" stroke-width="2.4" stroke-linejoin="round" d="M154 246 C 196 200, 240 160, 306 118 C 292 146, 250 188, 154 270 Z"/>
+<path fill="url(#gny)" stroke="url(#gy)" stroke-width="2.4" stroke-linejoin="round" d="M236 142 C 296 62, 398 24, 500 12 C 474 70, 424 124, 334 142 C 302 148, 266 148, 236 142 Z"/>
+<path d="M250 136 C 318 90, 392 52, 476 22" stroke="#F6EFE1" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g transform="translate(352 322) rotate(27)">
+  <path fill="url(#nuty)" d="M-114 2 C -110 -50, 20 -66, 118 2 C 20 62, -110 52, -114 2 Z"/>
+  <g fill="none" stroke="#6A3410" stroke-linecap="round" opacity=".55">
+    <path stroke-width="2.2" d="M-100 0 C -40 -6, 40 -6, 108 2"/>
+    <path stroke-width="1.8" d="M-96 -18 C -40 -34, 30 -34, 96 -8"/><path stroke-width="1.8" d="M-96 20 C -40 34, 30 32, 96 12"/>
+    <path stroke-width="1.5" d="M-80 -34 C -30 -48, 20 -46, 70 -24"/><path stroke-width="1.5" d="M-80 36 C -30 48, 20 46, 70 26"/>
+  </g>
+  <path fill="#FFE2B0" opacity=".25" d="M-90 -14 C -50 -40, 10 -44, 60 -26 C 10 -30, -50 -26, -90 -14 Z"/>
+</g>
+<path fill="url(#gny)" stroke="url(#gy)" stroke-width="2.4" stroke-linejoin="round" d="M152 256 C 206 300, 262 346, 342 372 C 392 388, 440 392, 476 388 C 432 372, 386 360, 342 346 C 272 322, 212 290, 166 246 Z"/>
+<path fill="url(#gny)" stroke="url(#gy)" stroke-width="2.4" stroke-linejoin="round" d="M230 262 C 262 226, 322 220, 372 238 C 424 256, 458 310, 476 388 C 442 322, 412 282, 366 262 C 322 244, 272 246, 230 262 Z"/>
+</g></svg>

@@ -1,0 +1,44 @@
+export const CATEGORIES = ["almonds", "cashews", "raisins", "walnuts", "dates", "pistachios"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export interface Variant {
+  id?: string;
+  sku: string;
+  label: string; // "50 g", "100 g", "250 g"
+  /** null until the owner enters a real price in the admin panel */
+  pricePaise: number | null;
+  mrpPaise: number | null;
+  stock: number;
+  active: boolean;
+}
+
+export interface Product {
+  id?: string;
+  slug: string;
+  name: string;
+  category: Category;
+  short: string;
+  description: string;
+  image: string;
+  images: string[];
+  accent: string;
+  ingredients: string;
+  nutrition: string;
+  allergens: string;
+  storageInfo: string;
+  featured: boolean;
+  bestseller: boolean;
+  variants: Variant[];
+}
+
+export function isBuyable(v: Variant): v is Variant & { pricePaise: number } {
+  return v.active && v.pricePaise !== null && v.stock > 0;
+}
+
+/** Lowest real price among a product's active variants, or null if none is priced yet. */
+export function fromPrice(p: Product): { price: number; mrp: number | null } | null {
+  const priced = p.variants.filter((v) => v.active && v.pricePaise !== null);
+  if (!priced.length) return null;
+  const v = priced.reduce((a, b) => ((a.pricePaise as number) <= (b.pricePaise as number) ? a : b));
+  return { price: v.pricePaise as number, mrp: v.mrpPaise };
+}

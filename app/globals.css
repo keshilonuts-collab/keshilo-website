@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream-soft text-ink font-sans antialiased;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .eyebrow { @apply inline-flex items-center gap-3 font-display text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-dark; }
+  .eyebrow::before, .eyebrow::after { content: ""; @apply h-px w-6 bg-gold; }
+  .h-display { @apply font-display font-bold tracking-wide text-forest; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold tracking-wide transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-forest text-cream hover:bg-forest-deep; }
+  .btn-gold { @apply btn bg-gradient-to-b from-gold-light to-gold text-forest-ink hover:brightness-105; }
+  .btn-outline { @apply btn border border-forest text-forest hover:bg-forest hover:text-cream; }
+  .card { @apply rounded-2xl border border-line bg-white/70; }
+  .field { @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30; }
+  .label { @apply mb-1.5 block text-[13px] font-semibold text-muted; }
+  .gold-text { background: linear-gradient(170deg, #fff1be 0%, #e6c46c 30%, #b88a33 55%, #f0d68e 75%, #a57629 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .prose-k p { @apply mb-3 leading-relaxed text-muted; }
+  .prose-k h2 { @apply mb-2 mt-8 font-display text-xl font-bold text-forest; }
+}
+
+:focus-visible { outline: 2px solid #c9a24e; outline-offset: 2px; }
+
+/* Shutter reveal (scroll progress in --p, 0 = closed, 1 = open) */
+.shutter { --p: 0; }
+.shutter-door { transform: translate3d(0, calc(var(--p) * -102%), 0); will-change: transform; }
+.shutter-scene { transform: scale(calc(1.12 - var(--p) * 0.12)); will-change: transform; }
+.shutter-copy { opacity: clamp(0, calc((var(--p) - 0.55) * 3), 1); transform: translate3d(0, calc((1 - var(--p)) * 30px), 0); }
+
+/* Horizontal scrollers */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

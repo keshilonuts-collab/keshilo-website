@@ -1,0 +1,63 @@
+import { adminClient } from "@/lib/supabase/server";
+import { razorpayConfigured } from "@/lib/razorpay";
+import { Check, Field, Flash, PageHead, Panel, TextArea } from "@/components/admin/ui";
+import { Submit } from "@/components/admin/Submit";
+import { saveSettings } from "./actions";
+
+export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const { data: s } = await adminClient()!.from("store_settings").select("*").eq("id", 1).single();
+  if (!s) return <p>Settings row missing — re-run supabase/schema.sql.</p>;
+  const rs = (p: number) => String(p / 100);
+  return (
+    <>
+      <PageHead title="Store settings" />
+      <Flash ok={sp.ok} error={sp.error} />
+      <form action={saveSettings} className="space-y-6">
+        <Panel title="How customers order">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex cursor-pointer gap-3 rounded-xl border-2 border-line p-4 has-[:checked]:border-forest has-[:checked]:bg-forest-soft">
+              <input type="radio" name="order_mode" value="whatsapp" defaultChecked={s.order_mode === "whatsapp"} className="mt-1 accent-[#173A26]" />
+              <span><b className="text-forest">WhatsApp ordering</b><span className="block text-[13px] text-muted">Order is saved here, customer sends it on WhatsApp, you confirm and collect payment. Mark the order Confirmed to deduct stock.</span></span>
+            </label>
+            <label className={`flex gap-3 rounded-xl border-2 border-line p-4 has-[:checked]:border-forest has-[:checked]:bg-forest-soft ${razorpayConfigured ? "cursor-pointer" : "opacity-60"}`}>
+              <input type="radio" name="order_mode" value="razorpay" defaultChecked={s.order_mode === "razorpay"} disabled={!razorpayConfigured} className="mt-1 accent-[#173A26]" />
+              <span><b className="text-forest">Online payment (Razorpay)</b><span className="block text-[13px] text-muted">{razorpayConfigured ? "Customers pay by UPI, card or netbanking at checkout. Stock is deducted automatically after payment." : "Add the Razorpay keys on the server first (README → Razorpay). Then this option unlocks."}</span></span>
+            </label>
+          </div>
+          <p className="mt-3 text-[12px] text-muted">Cash on delivery is not offered.</p>
+        </Panel>
+        <Panel title="Contact">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="WhatsApp number (with 91)" name="whatsapp" defaultValue={s.whatsapp} required maxLength={15} hint="Orders are sent to this number" />
+            <Field label="Phone shown on site" name="phone" defaultValue={s.phone} required maxLength={20} />
+            <Field label="Email" name="email" type="email" defaultValue={s.email} required maxLength={120} />
+            <Field label="Instagram handle" name="instagram" defaultValue={s.instagram} required maxLength={31} />
+          </div>
+        </Panel>
+        <Panel title="Delivery charges">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Delivery fee ₹" name="shipping_fee" defaultValue={rs(s.shipping_fee_paise)} inputMode="decimal" required />
+            <Field label="Free delivery on orders from ₹ (0 = never free)" name="free_above" defaultValue={rs(s.free_shipping_above_paise)} inputMode="decimal" required />
+          </div>
+        </Panel>
+        <Panel title="Business & legal details (shown in footer and policies)">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Legal business name" name="legal_name" defaultValue={s.legal_name} maxLength={120} />
+            <Field label="FSSAI licence no. (14 digits)" name="fssai" defaultValue={s.fssai} maxLength={14} inputMode="numeric" />
+            <Field label="GSTIN" name="gstin" defaultValue={s.gstin} maxLength={15} />
+            <TextArea label="Business address" name="address" defaultValue={s.address} maxLength={300} rows={2} />
+          </div>
+          <p className="mt-3 text-[12px] text-muted">Only enter real, verified details. Empty fields are hidden on the site.</p>
+        </Panel>
+        <Panel title="Homepage">
+          <div className="grid gap-4">
+            <Field label="Announcement bar (empty = off)" name="announcement" defaultValue={s.announcement} maxLength={140} placeholder="Free delivery on orders above ₹599" />
+            <Check label="Show newsletter sign-up" name="newsletter_enabled" defaultChecked={s.newsletter_enabled} />
+          </div>
+        </Panel>
+        <div className="sticky bottom-0 -mx-4 border-t border-line bg-[#F4F1E8]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl"><Submit>Save settings</Submit></div>
+      </form>
+    </>
+  );
+}
