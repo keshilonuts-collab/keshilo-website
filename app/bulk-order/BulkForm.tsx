@@ -3,7 +3,7 @@ import { useActionState } from "react";
 import { sendBulkEnquiry, type BulkState } from "./actions";
 import Image from "next/image";
 
-export const OCCASIONS = ["Shaadi / wedding", "Diwali / festival", "Corporate gifting", "Party / birthday", "Return gifts", "Griha pravesh / pooja", "Baby shower / naming", "Resale / wholesale", "Other"];
+export const OCCASIONS = ["Wedding / anniversary", "Diwali / festival", "Corporate gifting", "Party / birthday", "Return gifts", "Griha pravesh / pooja", "Baby shower / naming", "Resale / wholesale", "Other"];
 export const CUSTOMISE = ["Names / date on box", "Company logo", "Message card", "Choose dry fruit mix", "Ribbon / colour theme", "No customisation"];
 
 export function BulkForm() {

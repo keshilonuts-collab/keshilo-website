@@ -41,7 +41,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       {(c === "gifting" || c === "combos") && (
         <section className="wrap pt-6">
           <Link href="/bulk-order" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-5 py-4 transition hover:bg-gold/15">
-            <span><b className="text-forest">Need custom boxes for a shaadi, party or Diwali?</b><span className="block text-[13px] text-muted">Names, logo, message cards and your own mix — available on bulk orders.</span></span>
+            <span><b className="text-forest">Need custom boxes for a wedding, anniversary, party or Diwali?</b><span className="block text-[13px] text-muted">Names, logo, message cards and your own mix — available on bulk orders.</span></span>
             <span className="text-[14px] font-semibold text-gold-dark">Plan custom gifts →</span>
           </Link>
         </section>

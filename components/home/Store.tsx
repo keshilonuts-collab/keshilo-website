@@ -125,10 +125,10 @@ export function BulkBand() {
       <div className="relative overflow-hidden rounded-3xl bg-forest-deep p-7 text-cream sm:p-12">
         <div className="relative z-10 max-w-xl">
           <p className="eyebrow !text-gold-light">Gift customisation · bulk orders</p>
-          <h2 className="mt-3 font-display text-2xl font-bold sm:text-4xl">Custom gift boxes for shaadi, parties &amp; Diwali</h2>
-          <p className="mt-3 text-cream/75">Names or your logo on the box, a personal message card and the dry fruits you choose — for weddings, festivals and corporate gifting.</p>
+          <h2 className="mt-3 font-display text-2xl font-bold sm:text-4xl">Custom gift boxes for weddings, parties &amp; Diwali</h2>
+          <p className="mt-3 text-cream/75">Names or your logo on the box, a personal message card and the dry fruits you choose — for weddings, anniversaries, festivals and corporate gifting.</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-[12px] font-semibold">
-            {["Shaadi", "Diwali & festivals", "Corporate", "Return gifts"].map((t) => <li key={t} className="rounded-full border border-gold/40 px-3 py-1 text-gold-light">{t}</li>)}
+            {["Weddings & anniversaries", "Diwali & festivals", "Corporate", "Return gifts"].map((t) => <li key={t} className="rounded-full border border-gold/40 px-3 py-1 text-gold-light">{t}</li>)}
           </ul>
           <Link href="/bulk-order" className="btn-gold mt-6">Plan your custom gifts <ArrowIcon className="h-4 w-4" /></Link>
         </div>

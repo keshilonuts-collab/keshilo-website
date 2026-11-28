@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BulkForm } from "./BulkForm";
+import { BagIcon, BoxIcon, GemIcon, HeartIcon, LeafIcon, StarIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
-  title: "Custom gift boxes for weddings, Diwali & corporate gifting",
-  description: "Personalised dry fruit gift boxes from Keshilo Nuts for shaadi, parties, Diwali and festivals, corporate and return gifts. Bulk orders only — send an enquiry for a quote.",
+  title: "Custom gift boxes for weddings, anniversaries, Diwali & corporate gifting",
+  description: "Personalised dry fruit gift boxes from Keshilo Nuts for weddings, anniversaries, parties, Diwali and festivals, corporate and return gifts. Bulk orders only — send an enquiry for a quote.",
   alternates: { canonical: "/bulk-order" },
 };
 
 // Owner: edit these lists to match what you actually offer.
 const OCCASIONS = [
-  { t: "Shaadi & weddings", d: "Shagun boxes, mehendi & haldi favours, guest welcome hampers" },
-  { t: "Diwali & festivals", d: "Diwali, Raksha Bandhan, Holi, Eid, Christmas and New Year gifting" },
-  { t: "Corporate gifting", d: "Employee and client gifts with your company name or logo" },
-  { t: "Parties & birthdays", d: "Return gifts for birthdays, anniversaries and kitty parties" },
-  { t: "Griha pravesh & poojas", d: "Prasad-style dry fruit packs for ceremonies at home" },
-  { t: "Baby showers & naming", d: "Sweet little favours for godh bharai and naamkaran" },
+  { t: "Weddings & anniversaries", d: "Shagun boxes, mehendi & haldi favours, guest hampers and anniversary gifts", icon: <GemIcon className="h-5 w-5" /> },
+  { t: "Diwali & festivals", d: "Diwali, Raksha Bandhan, Holi, Eid, Christmas and New Year gifting", icon: <StarIcon className="h-5 w-5" /> },
+  { t: "Corporate gifting", d: "Employee and client gifts with your company name or logo", icon: <BoxIcon className="h-5 w-5" /> },
+  { t: "Parties & birthdays", d: "Return gifts for birthdays, kitty parties and get-togethers", icon: <BagIcon className="h-5 w-5" /> },
+  { t: "Griha pravesh & poojas", d: "Prasad-style dry fruit packs for ceremonies at home", icon: <LeafIcon className="h-5 w-5" /> },
+  { t: "Baby showers & naming", d: "Sweet little favours for godh bharai and naamkaran", icon: <HeartIcon className="h-5 w-5" /> },
 ];
 
 const OPTIONS = [
@@ -41,7 +42,7 @@ export default function BulkOrder() {
         <div className="absolute inset-0 bg-gradient-to-r from-forest-deep via-forest-deep/85 to-forest-deep/30" />
         <div className="wrap relative py-14 sm:py-20">
           <p className="eyebrow !text-gold-light">Bulk orders only</p>
-          <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">Custom gift boxes for shaadi, parties &amp; Diwali</h1>
+          <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">Custom gift boxes for weddings, parties &amp; Diwali</h1>
           <p className="mt-4 max-w-xl text-cream/80">Personalise Keshilo dry fruit boxes with names, your logo, a message card and the mix you like. Customisation is available on bulk orders.</p>
           <a href="#enquiry" className="btn-gold mt-7">Get a quote</a>
         </div>
@@ -52,7 +53,8 @@ export default function BulkOrder() {
         <h2 className="h-display mt-2 text-2xl sm:text-3xl">Made for your celebration</h2>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {OCCASIONS.map((o) => (
-            <li key={o.t} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+            <li key={o.t} className="rounded-2xl border border-line bg-white p-4 transition hover:border-gold/60 hover:shadow-card sm:p-5">
+              <span className="mb-3 grid h-10 w-10 place-items-center rounded-full bg-gold/15 text-gold-dark">{o.icon}</span>
               <h3 className="font-display text-[15px] font-bold text-forest sm:text-base">{o.t}</h3>
               <p className="mt-1 text-[13px] text-muted sm:text-[14px]">{o.d}</p>
             </li>
