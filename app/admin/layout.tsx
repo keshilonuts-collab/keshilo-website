@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { adminClient, currentUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
@@ -11,7 +12,8 @@ function Gate({ title, children }: { title: string; children: React.ReactNode })
   return (
     <main className="grid min-h-screen place-items-center bg-cream-soft p-6">
       <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8 text-center shadow-card">
-        <p className="font-display text-[11px] uppercase tracking-[0.3em] text-gold-dark">Keshilo Admin</p>
+        <div className="-mx-8 -mt-8 mb-5 rounded-t-3xl bg-forest-deep py-5"><Image src="/brand/logo-3d.webp" alt="Keshilo Nuts" width={720} height={547} className="mx-auto h-auto w-32" /></div>
+        <p className="font-display text-[11px] uppercase tracking-[0.3em] text-gold-dark">Admin</p>
         <h1 className="mt-2 font-display text-2xl font-bold text-forest">{title}</h1>
         <div className="mt-3 text-[15px] text-muted">{children}</div>
       </div>

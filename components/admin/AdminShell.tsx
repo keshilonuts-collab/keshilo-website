@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CloseIcon, MenuIcon } from "../Icons";
+import { Logo } from "../Logo";
 
 const NAV: Array<[string, string, string]> = [
   ["/admin", "Overview", "◧"],
@@ -38,14 +39,14 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <div className="min-h-screen bg-[#F4F1E8] lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="sticky top-0 hidden h-screen flex-col bg-forest-deep lg:flex">
-        <Link href="/admin" className="border-b border-white/10 px-5 py-5"><span className="font-display text-lg font-bold tracking-wider text-gold-light">KESHILO</span><span className="block text-[11px] uppercase tracking-[0.3em] text-cream/50">Admin panel</span></Link>
+        <Link href="/admin" className="border-b border-white/10 px-5 py-5"><Logo size="sm" /><span className="mt-2 block text-[11px] uppercase tracking-[0.3em] text-cream/50">Admin panel</span></Link>
         <div className="flex-1 overflow-y-auto">{nav}</div>
         <div className="border-t border-white/10 p-4 text-[12px] text-cream/60"><p className="truncate">{email}</p><Link href="/" className="mt-1 inline-block text-gold-light hover:underline">← View store</Link></div>
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between bg-forest-deep px-4 py-3 lg:hidden">
         <button onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-cream" aria-label="Open admin menu"><MenuIcon className="h-6 w-6" /></button>
-        <span className="font-display font-bold tracking-wider text-gold-light">KESHILO ADMIN</span>
+        <Logo size="sm" />
         <Link href="/" className="text-[13px] text-cream/80">Store</Link>
       </header>
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>

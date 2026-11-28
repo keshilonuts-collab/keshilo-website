@@ -112,7 +112,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
       }
       const rzp = new window.Razorpay({
         key: data.keyId, order_id: data.razorpayOrderId, amount: data.amount, currency: "INR",
-        name: STORE.name, description: `Order ${data.orderNumber}`, image: "/brand/keshilo-icon.svg",
+        name: STORE.name, description: `Order ${data.orderNumber}`, image: "/icon.png",
         prefill: { name: form.name, email: form.email, contact: form.phone },
         theme: { color: "#173A26" },
         handler: async (r: RazorpayResponse) => {

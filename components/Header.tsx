@@ -20,7 +20,7 @@ export function Header({ online, s }: { online: boolean; s: StoreSettings }) {
   ].filter(Boolean);
   return (
     <>
-      <div className="overflow-hidden bg-forest-deep text-[12px] font-medium text-cream/90">
+      <div className="overflow-hidden bg-[#0A1F13] text-[12px] font-medium text-cream/90">
         <div className="marquee flex w-max gap-10 whitespace-nowrap py-2" aria-label="Store highlights">
           {[...claims, ...claims].map((c, i) => (
             <span key={i} className="flex items-center gap-10" aria-hidden={i >= claims.length}>{c}<span className="text-gold">✦</span></span>
@@ -29,7 +29,7 @@ export function Header({ online, s }: { online: boolean; s: StoreSettings }) {
       </div>
 
       {/* Only the logo/search/cart bar stays on screen while scrolling */}
-      <header className="sticky top-0 z-40 bg-cream-soft/95 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur">
+      <header className="sticky top-0 z-40 bg-forest-deep shadow-[0_2px_10px_rgba(0,0,0,.18)]">
         <div className="wrap flex h-16 items-center gap-3 md:h-[76px] md:gap-6">
           <MobileNav />
           <Link href="/" aria-label="Keshilo Nuts home" className="shrink-0">

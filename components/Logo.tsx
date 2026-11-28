@@ -1,20 +1,20 @@
 import Image from "next/image";
 
-/** Horizontal Keshilo Nuts lockup: K-leaf-almond mark + KESHILO wordmark + NUTS. */
-export function Logo({ tone = "green", size = "md" }: { tone?: "green" | "gold"; size?: "sm" | "md" | "lg" }) {
-  const h = size === "lg" ? 52 : size === "sm" ? 34 : 42;
-  const mark = tone === "gold" ? "/brand/mark-gold.svg" : "/brand/mark-green.svg";
-  const word = tone === "gold" ? "/brand/word-gold.svg" : "/brand/word-green.svg";
-  const nuts = tone === "gold" ? "text-gold-light" : "text-gold-dark";
+/**
+ * Keshilo Nuts 3D gold logo. "row" = K mark + KESHILO NUTS side by side (header, footer);
+ * "stack" = the full stacked logo (hero, shutter, closing block).
+ * Gold reads best on the dark green brand colour.
+ */
+export function Logo({ size = "md", layout = "row", className = "" }: { size?: "sm" | "md" | "lg"; layout?: "row" | "stack"; className?: string; tone?: string }) {
+  if (layout === "stack") {
+    const w = size === "lg" ? 360 : size === "sm" ? 160 : 260;
+    return <Image src="/brand/logo-3d.webp" alt="Keshilo Nuts" width={720} height={547} style={{ width: w, height: "auto" }} className={className} priority />;
+  }
+  const h = size === "lg" ? 56 : size === "sm" ? 38 : 46;
   return (
-    <span className="inline-flex items-center gap-2" aria-label="Keshilo Nuts">
-      <Image src={mark} alt="" width={Math.round(h * 1.15)} height={h} style={{ height: h, width: "auto" }} priority />
-      <span className="flex flex-col items-center leading-none">
-        <Image src={word} alt="Keshilo" width={Math.round(h * 2.9)} height={Math.round(h * 0.46)} style={{ height: Math.round(h * 0.46), width: "auto" }} priority />
-        <span className={`mt-1 flex items-center gap-1.5 font-display font-semibold tracking-[0.42em] ${nuts}`} style={{ fontSize: Math.max(8, Math.round(h * 0.2)) }}>
-          <span className="h-px w-3 bg-current opacity-70" />NUTS<span className="h-px w-3 bg-current opacity-70" />
-        </span>
-      </span>
+    <span className={`inline-flex items-center gap-2 ${className}`} aria-label="Keshilo Nuts">
+      <Image src="/brand/mark-3d.webp" alt="" width={360} height={291} style={{ height: h, width: "auto" }} priority />
+      <Image src="/brand/word-3d.webp" alt="Keshilo Nuts" width={600} height={154} style={{ height: Math.round(h * 0.62), width: "auto" }} priority />
     </span>
   );
 }
