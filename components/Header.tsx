@@ -47,7 +47,7 @@ export function Header({ online, s }: { online: boolean; s: StoreSettings }) {
           {NAV_CATS.map((c) => (
             <li key={c}><Link href={`/category/${c}`} className="block whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-cream-deep">{CATEGORY_META[c].label}</Link></li>
           ))}
-          <li><Link href="/bulk-order" className="block whitespace-nowrap rounded-full bg-gold/15 px-3.5 py-2 text-gold-dark hover:bg-gold/25">Bulk Order</Link></li>
+          <li><Link href="/bulk-order" className="block whitespace-nowrap rounded-full bg-gold/15 px-3.5 py-2 text-gold-dark hover:bg-gold/25">Bulk & Custom Gifting</Link></li>
         </ul>
       </nav>
     </>

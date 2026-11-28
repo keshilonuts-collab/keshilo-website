@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProducts } from "@/lib/catalog";
 import { CATEGORY_META } from "@/lib/categories";
@@ -37,6 +38,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
       </section>
+      {(c === "gifting" || c === "combos") && (
+        <section className="wrap pt-6">
+          <Link href="/bulk-order" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-5 py-4 transition hover:bg-gold/15">
+            <span><b className="text-forest">Need custom boxes for a shaadi, party or Diwali?</b><span className="block text-[13px] text-muted">Names, logo, message cards and your own mix — available on bulk orders.</span></span>
+            <span className="text-[14px] font-semibold text-gold-dark">Plan custom gifts →</span>
+          </Link>
+        </section>
+      )}
       <section className="wrap pb-10">
         <ShopClient products={products} initialCategory={c} initialQuery="" lockCategory />
       </section>

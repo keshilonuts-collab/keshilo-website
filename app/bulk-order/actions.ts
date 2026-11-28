@@ -26,7 +26,16 @@ export async function sendBulkEnquiry(_: BulkState, form: FormData): Promise<Bul
   const db = adminClient();
   const s = await getSettings();
   if (!db) return { ok: false, message: `Online enquiries open soon. Please WhatsApp us at ${s.phone}.` };
-  const { error } = await db.from("bulk_enquiries").insert(p.data);
+  // Customisation choices and date go into the message so no extra columns are needed.
+  const allowed = new Set(["Names / date on box", "Company logo", "Message card", "Choose dry fruit mix", "Ribbon / colour theme", "No customisation"]);
+  const custom = form.getAll("customise").map(String).filter((c) => allowed.has(c));
+  const date = String(form.get("needed_by") ?? "");
+  const extra = [
+    custom.length ? `Customisation: ${custom.join(", ")}` : "",
+    /^\d{4}-\d{2}-\d{2}$/.test(date) ? `Needed by: ${new Date(date + "T00:00:00").toLocaleDateString("en-IN", { dateStyle: "medium" })}` : "",
+  ].filter(Boolean).join("\n");
+  const message = [extra, p.data.message].filter(Boolean).join("\n\n").slice(0, 1500);
+  const { error } = await db.from("bulk_enquiries").insert({ ...p.data, message });
   if (error) return { ok: false, message: `Could not send right now. Please WhatsApp us at ${s.phone}.` };
   return { ok: true, message: "Your enquiry reached our team. We’ll get back to you within 1–2 working days." };
 }
