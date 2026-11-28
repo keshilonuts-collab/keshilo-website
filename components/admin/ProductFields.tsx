@@ -1,8 +1,8 @@
-import { CATEGORIES } from "@/lib/types";
+import { CATEGORIES, COLLECTIONS, NEEDS } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/categories";
 import { Check, Field, Select, TextArea } from "./ui";
 
-type P = { name?: string; slug?: string; category?: string; short?: string; description?: string; ingredients?: string; nutrition?: string; allergens?: string; storage_info?: string; sort?: number; featured?: boolean; bestseller?: boolean; active?: boolean; accent?: string };
+type P = { name?: string; slug?: string; category?: string; short?: string; description?: string; ingredients?: string; nutrition?: string; allergens?: string; storage_info?: string; sort?: number; featured?: boolean; bestseller?: boolean; active?: boolean; accent?: string; is_new?: boolean; collections?: string[]; needs?: string[] };
 
 export function ProductFields({ p = {}, isNew = false }: { p?: P; isNew?: boolean }) {
   return (
@@ -21,9 +21,26 @@ export function ProductFields({ p = {}, isNew = false }: { p?: P; isNew?: boolea
       <div className="flex flex-wrap gap-x-6 sm:col-span-2">
         <Check label="Visible in store" name="active" defaultChecked={p.active ?? true} />
         <Check label="Featured on homepage" name="featured" defaultChecked={p.featured} />
-        <Check label="Bestseller" name="bestseller" defaultChecked={p.bestseller} />
+        <Check label="Bestseller badge" name="bestseller" defaultChecked={p.bestseller} />
+        <Check label="New badge" name="is_new" defaultChecked={p.is_new} />
         {isNew && <Check label="Create 50 g / 100 g / 250 g pack sizes" name="default_sizes" defaultChecked />}
       </div>
+      <fieldset className="sm:col-span-2">
+        <legend className="label">Homepage rows</legend>
+        <div className="flex flex-wrap gap-x-6">
+          {Object.entries(COLLECTIONS).map(([k, label]) => (
+            <label key={k} className="flex min-h-[40px] items-center gap-2 text-[14px]"><input type="checkbox" name="collections" value={k} defaultChecked={p.collections?.includes(k)} className="h-4 w-4 accent-[#173A26]" />{label}</label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="sm:col-span-2">
+        <legend className="label">Shop by need</legend>
+        <div className="flex flex-wrap gap-x-6">
+          {Object.entries(NEEDS).map(([k, label]) => (
+            <label key={k} className="flex min-h-[40px] items-center gap-2 text-[14px]"><input type="checkbox" name="needs" value={k} defaultChecked={p.needs?.includes(k)} className="h-4 w-4 accent-[#173A26]" />{label}</label>
+          ))}
+        </div>
+      </fieldset>
       <p className="text-[12px] text-muted sm:col-span-2">Only write ingredients, nutrition and claims that are printed on the real pack.</p>
     </div>
   );

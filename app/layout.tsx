@@ -55,13 +55,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lite = products.flatMap((p) =>
     p.variants.filter((v) => v.active).map((v) => ({ sku: v.sku, slug: p.slug, name: p.name, label: v.label, image: p.image, pricePaise: v.pricePaise, stock: v.stock })),
   );
-  const shop = { whatsapp: settings.whatsapp, shippingFeePaise: settings.shippingFeePaise, freeShippingAbovePaise: settings.freeShippingAbovePaise, online, demo: demoMode() };
+  const shop = {
+    whatsapp: settings.whatsapp, shippingFeePaise: settings.shippingFeePaise, freeShippingAbovePaise: settings.freeShippingAbovePaise, online, demo: demoMode(),
+    giftBag: { enabled: settings.giftBagEnabled, paise: settings.giftBagPaise, label: settings.giftBagLabel },
+  };
   return (
     <html lang="en" className={`${cinzel.variable} ${cormorant.variable} ${dm.variable}`}>
       <body>
         <CartProvider catalog={lite} shop={shop}>
           <SiteChrome
-            header={<Header online={online} announcement={settings.announcement} />}
+            header={<Header online={online} s={settings} />}
             footer={<Footer s={settings} />}
             demo={shop.demo}
           >

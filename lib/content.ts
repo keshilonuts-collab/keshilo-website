@@ -39,3 +39,21 @@ export async function getApprovedReviews(opts: { productId?: string; limit?: num
   const { data } = await q;
   return (data as unknown as Review[]) ?? [];
 }
+
+export type BlogPost = { id: string; slug: string; title: string; excerpt: string; cover_url: string; body: string; published_at: string | null; created_at: string };
+
+/** Published posts, newest first. Returns [] if the blog table doesn't exist yet. */
+export const getBlogPosts = cache(async (limit = 30): Promise<BlogPost[]> => {
+  const db = adminClient();
+  if (!db) return [];
+  const { data, error } = await db.from("blog_posts").select("id,slug,title,excerpt,cover_url,body,published_at,created_at").eq("published", true).order("published_at", { ascending: false, nullsFirst: false }).limit(limit);
+  if (error) return [];
+  return (data as BlogPost[]) ?? [];
+});
+
+export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+  const db = adminClient();
+  if (!db) return null;
+  const { data } = await db.from("blog_posts").select("id,slug,title,excerpt,cover_url,body,published_at,created_at").eq("slug", slug).eq("published", true).maybeSingle();
+  return (data as BlogPost) ?? null;
+}

@@ -7,6 +7,7 @@ export type CatalogItem = {
 };
 export type ShopInfo = {
   whatsapp: string; shippingFeePaise: number; freeShippingAbovePaise: number; online: boolean; demo: boolean;
+  giftBag: { enabled: boolean; paise: number; label: string };
 };
 type Line = { sku: string; qty: number };
 type Row = CatalogItem & { pricePaise: number; qty: number; linePaise: number };

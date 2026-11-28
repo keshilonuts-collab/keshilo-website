@@ -6,7 +6,7 @@ import { rupees } from "./format";
 import { adminClient } from "./supabase/server";
 
 export type OrderLine = { sku: string; product_slug: string; name: string; label: string; price_paise: number; qty: number };
-export type Totals = { subtotal: number; discount: number; shipping: number; total: number };
+export type Totals = { subtotal: number; discount: number; shipping: number; giftBag: number; total: number };
 
 export class OrderError extends Error {
   constructor(message: string, public status = 409) { super(message); }
@@ -32,11 +32,12 @@ export async function buildLines(items: Array<{ sku: string; qty: number }>): Pr
   return lines;
 }
 
-export function totals(lines: OrderLine[], discount: number, s: StoreSettings): Totals {
+export function totals(lines: OrderLine[], discount: number, s: StoreSettings, wantGiftBag = false): Totals {
   const subtotal = lines.reduce((a, l) => a + l.price_paise * l.qty, 0);
   const d = Math.min(discount, subtotal);
   const shipping = shippingFor(subtotal - d, s);
-  return { subtotal, discount: d, shipping, total: subtotal - d + shipping };
+  const giftBag = wantGiftBag && s.giftBagEnabled ? s.giftBagPaise : 0;
+  return { subtotal, discount: d, shipping, giftBag, total: subtotal - d + shipping + giftBag };
 }
 
 /** Preview a coupon's discount without using it. */
@@ -51,6 +52,7 @@ export function whatsappMessage(o: {
   orderNumber: string; lines: OrderLine[]; t: Totals; coupon?: string;
   customer: { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string };
   note?: string;
+  giftBag?: { label: string; message: string } | null;
 }): string {
   const items = o.lines.map((l) => `• ${l.name} (${l.label}) × ${l.qty} = ${rupees(l.price_paise * l.qty)}`).join("\n");
   const c = o.customer;
@@ -63,12 +65,14 @@ export function whatsappMessage(o: {
     `Subtotal: ${rupees(o.t.subtotal)}`,
     o.t.discount ? `Discount${o.coupon ? ` (${o.coupon})` : ""}: −${rupees(o.t.discount)}` : null,
     `Shipping: ${o.t.shipping ? rupees(o.t.shipping) : "Free"}`,
+    o.giftBag ? `${o.giftBag.label}: ${o.t.giftBag ? rupees(o.t.giftBag) : "Free"}` : null,
     `Total: ${rupees(o.t.total)}`,
     ``,
     `Name: ${c.name}`,
     `Phone: ${c.phone}`,
     `Address: ${[c.line1, c.line2, c.city, c.state, c.pincode].filter(Boolean).join(", ")}`,
     o.note ? `Note: ${o.note}` : null,
+    o.giftBag?.message ? `Gift message: ${o.giftBag.message}` : null,
   ].filter((x) => x !== null).join("\n");
 }
 

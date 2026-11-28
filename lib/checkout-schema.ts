@@ -21,6 +21,8 @@ export const checkoutSchema = z.object({
     .max(30),
   coupon: z.string().trim().max(24).optional().default(""),
   note: z.string().trim().max(300).optional().default(""),
+  giftBag: z.boolean().optional().default(false),
+  giftMessage: z.string().trim().max(200).optional().default(""),
   customer: addressSchema.extend({
     email: z.union([z.literal(""), z.string().trim().email("Enter a valid email").max(120)]).default(""),
   }),

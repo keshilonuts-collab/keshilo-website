@@ -44,7 +44,7 @@ export const MAX_UPLOAD = 5 * 1024 * 1024;
  * Checks declared type, real file signature (magic bytes) and size; the stored
  * name is random so users can't overwrite files or inject paths.
  */
-export async function uploadImage(db: Db, file: FormDataEntryValue | null, folder: "products" | "banners" | "reels"): Promise<string | null> {
+export async function uploadImage(db: Db, file: FormDataEntryValue | null, folder: "products" | "banners" | "reels" | "blog"): Promise<string | null> {
   if (!(file instanceof File) || file.size === 0) return null;
   if (file.size > MAX_UPLOAD) throw new Error("Image is larger than 5 MB.");
   const t = IMAGE_TYPES[file.type];

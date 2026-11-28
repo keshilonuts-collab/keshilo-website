@@ -37,6 +37,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{rupees(o.subtotal_paise)}</dd></div>
               {o.discount_paise > 0 && <div className="flex justify-between"><dt className="text-muted">Discount ({o.coupon_code})</dt><dd>−{rupees(o.discount_paise)}</dd></div>}
               <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{o.shipping_paise ? rupees(o.shipping_paise) : "Free"}</dd></div>
+              {o.gift_bag && <div className="flex justify-between"><dt className="text-muted">Gift bag</dt><dd>{o.gift_bag_paise ? rupees(o.gift_bag_paise) : "Free"}</dd></div>}
               <div className="flex justify-between font-display text-lg font-bold text-forest"><dt>Total</dt><dd>{rupees(o.total_paise)}</dd></div>
             </dl>
             {o.razorpay_payment_id && <p className="mt-3 text-[12px] text-muted">Razorpay payment: <span className="font-mono">{o.razorpay_payment_id}</span></p>}
@@ -68,6 +69,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <p className="text-[14px]"><b>{o.customer_name}</b><br />{o.phone}{o.email && <><br />{o.email}</>}</p>
             <p className="mt-3 text-[14px] text-muted">{[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(", ")}</p>
             {o.customer_note && <p className="mt-3 rounded-xl bg-cream p-3 text-[14px]"><b>Customer note:</b> {o.customer_note}</p>}
+            {o.gift_bag && <p className="mt-3 rounded-xl bg-gold/15 p-3 text-[14px]"><b>🎁 Gift bag</b> ({o.gift_bag_paise ? rupees(o.gift_bag_paise) : "free"}){o.gift_message && <><br /><b>Message:</b> {o.gift_message}</>}</p>}
             <a href={whatsappUrl("91" + phone, msg)} target="_blank" rel="noopener noreferrer" className="btn mt-4 min-h-[42px] w-full bg-[#25D366] px-4 text-[14px] text-white"><WhatsAppIcon /> Message customer</a>
           </Panel>
         </div>

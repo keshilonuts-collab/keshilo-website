@@ -41,12 +41,16 @@ export const SEED_PRODUCTS: Product[] = SEEDS.map((s, i) => {
     storageInfo: "",
     featured: true,
     bestseller: i < 4,
+    isNew: false,
+    collections: [...(["almonds", "cashews", "pistachios", "walnuts"].includes(s.category) ? ["crowd_favourites"] : []), ...(["dates", "walnuts", "almonds", "raisins"].includes(s.category) ? ["season_picks"] : [])],
+    needs: ["everyday", ...(["dates", "almonds", "raisins", "cashews"].includes(s.category) ? ["vrat"] : []), ...(["raisins", "cashews", "almonds", "walnuts"].includes(s.category) ? ["baking"] : [])],
+    rating: null,
     variants: SIZES.map((label) => ({ sku: skuFor(s.category, label), label, pricePaise: null, mrpPaise: null, stock: 0, active: true })),
   };
 });
 
 /** Sample prices for local preview only (DEMO_PRICES=1). Never used with a real database. */
-const DEMO: Record<Category, [number, number, number]> = {
+const DEMO: Partial<Record<Category, [number, number, number]>> = {
   almonds: [99, 189, 449], cashews: [109, 209, 499], raisins: [59, 109, 249],
   walnuts: [129, 249, 599], dates: [79, 149, 349], pistachios: [149, 289, 699],
 };
@@ -54,7 +58,7 @@ export function withDemoPrices(list: Product[]): Product[] {
   return list.map((p) => ({
     ...p,
     variants: p.variants.map((v, i) => {
-      const price = DEMO[p.category][i] * 100;
+      const price = (DEMO[p.category]?.[i] ?? 199) * 100;
       return { ...v, pricePaise: price, mrpPaise: Math.round(price * 1.2 / 100) * 100, stock: 25 };
     }),
   }));

@@ -1,33 +1,40 @@
 import { Hero } from "@/components/home/Hero";
 import { Shutter } from "@/components/home/Shutter";
-import { BrandStory, Categories, PackSizes, ProductGrid, ProductRail, Reels, Reviews, ShopTheLook, WhyKeshilo } from "@/components/home/Sections";
+import { BrandStory, Categories, Reels, Reviews, ShopTheLook } from "@/components/home/Sections";
+import { BlogTeaser, BrandClose, BulkBand, CollectionRail, NeedTiles, TotaPromo, TrustBadges } from "@/components/home/Store";
 import { Newsletter } from "@/components/home/Newsletter";
 import { getProducts } from "@/lib/catalog";
-import { getApprovedReviews, getBanners, getReels } from "@/lib/content";
+import { getApprovedReviews, getBanners, getBlogPosts, getReels } from "@/lib/content";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
+import { COLLECTIONS } from "@/lib/types";
 
 export const revalidate = 60;
 
 export default async function Home() {
-  const [products, banners, reels, reviews, settings, online] = await Promise.all([
-    getProducts(), getBanners(), getReels(), getApprovedReviews({ limit: 6 }), getSettings(), onlinePaymentsLive(),
+  const [products, banners, reels, reviews, posts, settings, online] = await Promise.all([
+    getProducts(), getBanners(), getReels(), getApprovedReviews({ limit: 6 }), getBlogPosts(3), getSettings(), onlinePaymentsLive(),
   ]);
-  const featured = products.filter((p) => p.featured);
-  const bestsellers = products.filter((p) => p.bestseller);
+  const inCollection = (c: string) => products.filter((p) => p.collections.includes(c));
+  const favourites = inCollection("crowd_favourites");
   return (
     <>
       <Hero banners={banners} />
+      <TrustBadges fssai={settings.fssai} online={online} />
+      <NeedTiles />
+      <CollectionRail eyebrow="Loved by our customers" title={COLLECTIONS.crowd_favourites} products={favourites.length ? favourites : products.filter((p) => p.bestseller)} />
+      <TotaPromo giftBag={{ enabled: settings.giftBagEnabled, paise: settings.giftBagPaise, label: settings.giftBagLabel }} />
+      <CollectionRail eyebrow="Fresh this season" title={COLLECTIONS.season_picks} products={inCollection("season_picks")} />
       <Categories />
       <Shutter />
-      <ProductGrid eyebrow="Featured" title="Featured Products" products={featured.length ? featured : products} href="/shop" />
-      <ProductRail eyebrow="Most loved" title="Bestsellers" products={bestsellers} />
+      <CollectionRail eyebrow="Just in" title={COLLECTIONS.latest_launches} products={inCollection("latest_launches")} />
       <Reels reels={reels} instagram={settings.instagram} />
       <ShopTheLook reels={reels} products={products} />
       <BrandStory />
-      <WhyKeshilo online={online} />
-      <PackSizes />
+      <BlogTeaser posts={posts} />
       <Reviews reviews={reviews} />
+      <BulkBand />
       {settings.newsletterEnabled && <Newsletter />}
+      <BrandClose />
     </>
   );
 }

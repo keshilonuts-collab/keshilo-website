@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Banner } from "@/lib/content";
 import { ArrowIcon } from "../Icons";
 import { HeroCarousel } from "./HeroCarousel";
+import { HeroVideo } from "./HeroVideo";
 
 export function Hero({ banners }: { banners: Banner[] }) {
   if (banners.length) return <HeroCarousel banners={banners} />;
@@ -22,8 +22,8 @@ export function Hero({ banners }: { banners: Banner[] }) {
             <Link href="#categories" className="btn border border-cream/40 text-cream hover:border-gold hover:text-gold-light">Explore categories</Link>
           </div>
         </div>
-        <div className="relative order-1 aspect-[4/3] md:order-2 md:aspect-auto">
-          <Image src="/images/hero-mobile.webp" alt="Almonds, cashews and pistachios in wooden bowls with nuts falling into them" fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+        <div className="relative order-1 aspect-[4/5] overflow-hidden sm:aspect-[16/11] md:order-2 md:aspect-auto">
+          <HeroVideo className="absolute inset-0 h-full w-full object-cover object-[50%_62%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-transparent to-transparent md:bg-gradient-to-r md:from-forest-deep md:via-transparent" />
         </div>
       </div>

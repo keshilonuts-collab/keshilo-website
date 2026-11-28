@@ -23,6 +23,9 @@ export interface StoreSettings {
   gstin: string;
   announcement: string;
   newsletterEnabled: boolean;
+  giftBagEnabled: boolean;
+  giftBagPaise: number;
+  giftBagLabel: string;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -39,6 +42,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   gstin: "",
   announcement: "",
   newsletterEnabled: false,
+  giftBagEnabled: false,
+  giftBagPaise: 0,
+  giftBagLabel: "Keshilo gift bag",
 };
 
 export function shippingFor(subtotalPaise: number, s: Pick<StoreSettings, "shippingFeePaise" | "freeShippingAbovePaise">): number {

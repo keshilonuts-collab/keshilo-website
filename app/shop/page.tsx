@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/catalog";
-import { CATEGORIES } from "@/lib/types";
+import { CATEGORIES, NEEDS } from "@/lib/types";
 import { ShopClient } from "./ShopClient";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 export const revalidate = 60;
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
+export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; need?: string }> }) {
   const sp = await searchParams;
   const products = await getProducts();
   const cat = (CATEGORIES as readonly string[]).includes(sp.category ?? "") ? sp.category! : "";
@@ -18,7 +18,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <section className="wrap py-10">
       <p className="eyebrow">Shop</p>
       <h1 className="h-display mt-3 text-3xl sm:text-4xl">All dry fruits</h1>
-      <ShopClient products={products} initialCategory={cat} initialQuery={(sp.q ?? "").slice(0, 60)} />
+      <ShopClient products={products} initialCategory={cat} initialQuery={(sp.q ?? "").slice(0, 60)} initialNeed={sp.need && sp.need in NEEDS ? sp.need : ""} />
     </section>
   );
 }

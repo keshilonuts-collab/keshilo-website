@@ -80,3 +80,10 @@ insert into public.product_variants (product_id,sku,label,stock,active,sort)
 select id,'KN-PIS-250G','250 g',0,true,2 from public.products where slug='premium-pistachios'
 on conflict (sku) do nothing;
 
+
+-- Homepage placement for the starter packs
+update public.products set collections = array['crowd_favourites'] where slug in ('premium-almonds','premium-cashews','premium-pistachios','premium-walnuts') and collections = '{}';
+update public.products set collections = collections || array['season_picks'] where slug in ('premium-dates','premium-walnuts','premium-almonds','premium-raisins') and not ('season_picks' = any(collections));
+update public.products set needs = array['everyday'] where needs = '{}';
+update public.products set needs = needs || array['vrat'] where slug in ('premium-dates','premium-almonds','premium-raisins','premium-cashews') and not ('vrat' = any(needs));
+update public.products set needs = needs || array['baking'] where slug in ('premium-raisins','premium-cashews','premium-almonds','premium-walnuts') and not ('baking' = any(needs));

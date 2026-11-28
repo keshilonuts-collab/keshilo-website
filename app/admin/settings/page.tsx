@@ -50,6 +50,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </div>
           <p className="mt-3 text-[12px] text-muted">Only enter real, verified details. Empty fields are hidden on the site.</p>
         </Panel>
+        <Panel title="Gift bag at checkout">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-3"><Check label="Offer a gift bag at checkout (also shows the tota gift banner on the homepage)" name="gift_bag_enabled" defaultChecked={s.gift_bag_enabled ?? false} /></div>
+            <Field label="Name shown to customers" name="gift_bag_label" defaultValue={s.gift_bag_label ?? "Keshilo gift bag"} maxLength={60} />
+            <Field label="Price ₹ (0 = free)" name="gift_bag_price" defaultValue={String((s.gift_bag_paise ?? 0) / 100)} inputMode="decimal" />
+          </div>
+        </Panel>
         <Panel title="Homepage">
           <div className="grid gap-4">
             <Field label="Announcement bar (empty = off)" name="announcement" defaultValue={s.announcement} maxLength={140} placeholder="Free delivery on orders above ₹599" />

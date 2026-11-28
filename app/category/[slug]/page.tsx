@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getProducts } from "@/lib/catalog";
 import { CATEGORY_META } from "@/lib/categories";
-import { CATEGORIES, type Category } from "@/lib/types";
+import { CATEGORIES, NUT_CATEGORIES, type Category } from "@/lib/types";
 import { ShopClient } from "@/app/shop/ShopClient";
 
 export const revalidate = 60;
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const m = CATEGORY_META[slug as Category];
   if (!m) return {};
-  return { title: `${m.label} — 50 g, 100 g, 250 g`, description: `Buy Keshilo ${m.pack} online in 50 g, 100 g and 250 g packs.`, alternates: { canonical: `/category/${slug}` }, openGraph: { images: [m.pouch] } };
+  return { title: `${m.label} — 50 g, 100 g, 250 g`, description: `Buy Keshilo ${m.pack} online.`, alternates: { canonical: `/category/${slug}` }, openGraph: { images: [m.pouch] } };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,7 +33,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <div>
             <p className="font-display text-[11px] uppercase tracking-[0.3em] opacity-80">Category</p>
             <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">{m.label}</h1>
-            <p className="mt-1 font-serif text-lg italic opacity-85">Available in 50 g · 100 g · 250 g</p>
+            <p className="mt-1 font-serif text-lg italic opacity-85">{(NUT_CATEGORIES as readonly string[]).includes(c) ? "Available in 50 g · 100 g · 250 g" : c === "gifting" ? "Ready to gift, packed with care" : "More value in every pack"}</p>
           </div>
         </div>
       </section>

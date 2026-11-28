@@ -36,6 +36,13 @@ Open http://localhost:3000
    ```
 6. Open **/admin**.
 
+## Upgrade 002 — combos, gift bag, blog, bulk orders (run once)
+
+If your Supabase database was set up before this upgrade, open **SQL Editor → Create a new snippet**, paste
+`supabase/migrations/002_store_upgrade.sql` and **Run**. It only adds things (nothing is deleted) and is safe to re-run.
+New admin sections: **Bulk enquiries**, **Blog**; Settings → **Gift bag at checkout**; Products → **Homepage rows**,
+**Shop by need**, **New badge**, and two new categories **Combos** and **Gifting**.
+
 ## 3. Admin panel (/admin)
 
 | Section | What you can do |

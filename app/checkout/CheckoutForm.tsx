@@ -46,6 +46,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
   const router = useRouter();
   const [form, setForm] = useState<Form>(EMPTY);
   const [note, setNote] = useState("");
+  const [gift, setGift] = useState({ on: false, message: "" });
   const [coupon, setCoupon] = useState({ input: "", code: "", discount: 0, msg: "", busy: false });
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,12 +63,13 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
   }, [addresses, accountEmail]);
 
   // New idempotency key whenever the order changes; same key for retries of the same order.
-  const sig = JSON.stringify([lines, form, coupon.code, note]);
+  const sig = JSON.stringify([lines, form, coupon.code, note, gift]);
   useEffect(() => { key.current = crypto.randomUUID(); }, [sig]);
 
   const discount = Math.min(coupon.discount, subtotal);
   const shipping = shippingFor(subtotal - discount, shop);
-  const total = subtotal - discount + shipping;
+  const giftPaise = gift.on && shop.giftBag.enabled ? shop.giftBag.paise : 0;
+  const total = subtotal - discount + shipping + giftPaise;
 
   async function applyCoupon() {
     const code = coupon.input.trim().toUpperCase();
@@ -88,7 +90,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idempotencyKey: key.current, items: lines, customer: form, coupon: coupon.code, note }),
+        body: JSON.stringify({ idempotencyKey: key.current, items: lines, customer: form, coupon: coupon.code, note, giftBag: gift.on && shop.giftBag.enabled, giftMessage: gift.on ? gift.message : "" }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -167,6 +169,23 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
             </div>
           </div>
         </fieldset>
+        {shop.giftBag.enabled && (
+          <fieldset className="card flex gap-4 p-5 sm:p-6">
+            <Image src="/brand/tota.webp" alt="" width={425} height={720} className="h-20 w-auto shrink-0" />
+            <div className="flex-1">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={gift.on} onChange={(e) => setGift({ ...gift, on: e.target.checked })} className="mt-1 h-5 w-5 accent-[#173A26]" />
+                <span><b className="text-forest">Add a {shop.giftBag.label}</b> <span className="text-muted">({shop.giftBag.paise ? rupees(shop.giftBag.paise) : "free"})</span><br /><span className="text-[13px] text-muted">Perfect if you’re sending this as a gift.</span></span>
+              </label>
+              {gift.on && (
+                <div className="mt-3">
+                  <label htmlFor="gift-msg" className="label">Gift message (optional)</label>
+                  <textarea id="gift-msg" value={gift.message} onChange={(e) => setGift({ ...gift, message: e.target.value })} maxLength={200} rows={2} className="field" placeholder="Happy Diwali! With love, …" />
+                </div>
+              )}
+            </div>
+          </fieldset>
+        )}
         <fieldset className="card p-5 sm:p-6">
           <legend className="px-1 font-display text-lg font-bold text-forest">How you’ll order</legend>
           {shop.online ? (
@@ -209,6 +228,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
           <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{rupees(subtotal)}</dd></div>
           {discount > 0 && <div className="flex justify-between text-forest"><dt>Discount ({coupon.code})</dt><dd>−{rupees(discount)}</dd></div>}
           <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{shipping === 0 ? "Free" : rupees(shipping)}</dd></div>
+          {gift.on && shop.giftBag.enabled && <div className="flex justify-between"><dt className="text-muted">{shop.giftBag.label}</dt><dd>{giftPaise ? rupees(giftPaise) : "Free"}</dd></div>}
           <div className="flex justify-between font-display text-xl font-bold text-forest"><dt>Total</dt><dd>{rupees(total)}</dd></div>
         </dl>
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-[14px] text-red-800">{error.msg}</div>}

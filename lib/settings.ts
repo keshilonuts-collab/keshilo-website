@@ -8,6 +8,8 @@ type Row = {
   order_mode: "whatsapp" | "razorpay"; whatsapp: string; phone: string; email: string; instagram: string;
   shipping_fee_paise: number; free_shipping_above_paise: number; legal_name: string; address: string;
   fssai: string; gstin: string; announcement: string; newsletter_enabled: boolean;
+  // added by migration 002 (may be missing on older databases)
+  gift_bag_enabled?: boolean; gift_bag_paise?: number; gift_bag_label?: string;
 };
 
 export const getSettings = cache(async (): Promise<StoreSettings> => {
@@ -29,6 +31,9 @@ export const getSettings = cache(async (): Promise<StoreSettings> => {
     gstin: data.gstin,
     announcement: data.announcement,
     newsletterEnabled: data.newsletter_enabled,
+    giftBagEnabled: data.gift_bag_enabled ?? false,
+    giftBagPaise: data.gift_bag_paise ?? 0,
+    giftBagLabel: data.gift_bag_label || DEFAULT_SETTINGS.giftBagLabel,
   };
 });
 

@@ -2,12 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { back, logActivity, requireAdmin, safeUrl, toPaise, uploadImage } from "@/lib/admin";
-import { CATEGORIES } from "@/lib/types";
+import { CATEGORIES, COLLECTIONS, NEEDS } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/categories";
 import { SIZES, skuFor } from "@/lib/seed";
 
 const uuid = z.string().uuid();
 const refresh = () => revalidatePath("/", "layout");
+const migrationHint = (m?: string) => (m && /collections|needs|is_new|category_check/.test(m) ? "Run supabase/migrations/002_store_upgrade.sql in Supabase first." : "");
 
 const details = z.object({
   name: z.string().trim().min(2).max(120),
@@ -21,7 +22,11 @@ const details = z.object({
   storage_info: z.string().trim().max(1000),
   sort: z.coerce.number().int().min(0).max(999),
 });
-const flags = (f: FormData) => ({ featured: f.get("featured") === "on", bestseller: f.get("bestseller") === "on", active: f.get("active") === "on" });
+const flags = (f: FormData) => ({
+  featured: f.get("featured") === "on", bestseller: f.get("bestseller") === "on", active: f.get("active") === "on", is_new: f.get("is_new") === "on",
+  collections: f.getAll("collections").map(String).filter((c) => c in COLLECTIONS),
+  needs: f.getAll("needs").map(String).filter((n) => n in NEEDS),
+});
 
 export async function createProduct(form: FormData) {
   const { db, user } = await requireAdmin();
@@ -29,7 +34,7 @@ export async function createProduct(form: FormData) {
   if (!p.success) back("/admin/products/new", p.error.issues[0]?.message ?? "Check the form", "error");
   const m = CATEGORY_META[p.data!.category];
   const { data, error } = await db.from("products").insert({ ...p.data!, ...flags(form), image: m.image, images: [m.image, m.pouch], accent: m.color }).select("id").single();
-  if (error || !data) back("/admin/products/new", error?.code === "23505" ? "That slug is already used." : "Could not create product.", "error");
+  if (error || !data) back("/admin/products/new", error?.code === "23505" ? "That slug is already used." : migrationHint(error?.message) || "Could not create product.", "error");
   // Default pack sizes (no price, no stock — fill them in next).
   if (form.get("default_sizes") === "on") {
     const base = p.data!.slug.replace(/^premium-/, "").slice(0, 3).toUpperCase();
@@ -50,7 +55,7 @@ export async function updateProduct(form: FormData) {
   if (!p.success) back(`/admin/products/${id}`, p.error.issues[0]?.message ?? "Check the form", "error");
   const accent = /^#[0-9a-fA-F]{6}$/.test(String(form.get("accent"))) ? String(form.get("accent")) : CATEGORY_META[p.data!.category].color;
   const { error } = await db.from("products").update({ ...p.data!, ...flags(form), accent, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) back(`/admin/products/${id}`, error.code === "23505" ? "That slug is already used." : "Could not save.", "error");
+  if (error) back(`/admin/products/${id}`, error.code === "23505" ? "That slug is already used." : migrationHint(error.message) || "Could not save.", "error");
   await logActivity(db, user, "product.update", "product", id, { name: p.data!.name, ...flags(form) });
   refresh();
   back(`/admin/products/${id}`, "Product saved.");

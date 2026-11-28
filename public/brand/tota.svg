@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="Keshilo tota mascot">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA34D"/><stop offset="1" stop-color="#1F6B34"/></linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E8B45"/><stop offset="1" stop-color="#155226"/></linearGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2563A"/><stop offset="1" stop-color="#C2321C"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9CD82"/><stop offset="1" stop-color="#B8892F"/></linearGradient>
+    <linearGradient id="almond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9955A"/><stop offset="1" stop-color="#9A5A2B"/></linearGradient>
+  </defs>
+  <!-- perch -->
+  <path d="M20 248 C80 236 160 236 222 246" stroke="#7A5230" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M168 236 c10 -16 26 -22 40 -18 c-8 12 -22 20 -40 18z" fill="#3FA34D"/>
+  <!-- tail -->
+  <path d="M110 200 L92 262 L108 258 L118 206z" fill="#155226"/>
+  <path d="M122 202 L120 270 L134 262 L132 204z" fill="#2E8B45"/>
+  <!-- body -->
+  <path d="M120 70 C72 72 58 128 66 168 C72 204 100 222 126 220 C158 218 176 190 172 150 C168 108 160 70 120 70z" fill="url(#body)"/>
+  <!-- belly -->
+  <path d="M100 150 C98 186 112 210 130 210 C150 208 160 186 156 156 C140 166 118 164 100 150z" fill="#7CC36E" opacity=".55"/>
+  <!-- wing -->
+  <path d="M138 112 C176 118 186 168 166 206 C150 192 134 162 132 130z" fill="url(#wing)"/>
+  <path d="M146 150 C160 160 166 176 164 192" stroke="#0F3F1C" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+  <path d="M140 132 C154 140 162 152 166 166" stroke="#0F3F1C" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+  <!-- head -->
+  <circle cx="112" cy="84" r="42" fill="url(#body)"/>
+  <!-- neck ring (gold, brand accent) -->
+  <path d="M80 112 C96 126 128 128 148 112" stroke="url(#gold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- eye -->
+  <circle cx="98" cy="76" r="11" fill="#FFF8E7"/>
+  <circle cx="96" cy="76" r="6.5" fill="#1A1A1A"/>
+  <circle cx="94" cy="73.5" r="2.2" fill="#fff"/>
+  <!-- cheek -->
+  <ellipse cx="104" cy="98" rx="8" ry="5" fill="#F5A07A" opacity=".6"/>
+  <!-- beak -->
+  <path d="M76 84 C60 86 54 100 60 114 C66 108 74 104 84 104 C86 96 84 88 76 84z" fill="url(#beak)"/>
+  <path d="M62 112 C66 118 74 120 80 116 C78 110 72 108 66 108z" fill="#8E2414"/>
+  <!-- head feather tuft -->
+  <path d="M118 44 C124 30 138 26 146 30 C138 34 132 40 128 48z" fill="#3FA34D"/>
+  <!-- almond held in claw -->
+  <g transform="rotate(-24 98 220)">
+    <ellipse cx="98" cy="220" rx="13" ry="21" fill="url(#almond)"/>
+    <path d="M98 202 C94 212 94 228 98 240" stroke="#7A4420" stroke-width="1.6" fill="none" opacity=".7"/>
+  </g>
+  <!-- feet -->
+  <path d="M104 236 c-4 8 -2 12 4 12 M114 236 c0 8 4 12 8 12 M140 222 c0 10 4 16 10 18 M150 220 c2 10 8 16 14 16" stroke="#C9A24E" stroke-width="5" stroke-linecap="round" fill="none"/>
+</svg>

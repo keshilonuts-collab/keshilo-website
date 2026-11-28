@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const first = parsed.error.issues[0];
     return fail(first?.message ?? "Invalid details", 400, { field: first?.path.join(".") });
   }
-  const { items, customer, idempotencyKey, note } = parsed.data;
+  const { items, customer, idempotencyKey, note, giftMessage } = parsed.data;
   const couponCode = parsed.data.coupon.toUpperCase();
 
   const settings = await getSettings();
@@ -66,7 +66,9 @@ export async function POST(req: Request) {
     discount = typeof data === "number" ? data : 0;
     if (!discount) return fail("This coupon is not valid for your order.", 400, { field: "coupon" });
   }
-  const t = totals(lines, discount, settings);
+  const wantGift = parsed.data.giftBag && settings.giftBagEnabled;
+  const t = totals(lines, discount, settings, wantGift);
+  const gift = wantGift ? { label: settings.giftBagLabel, message: giftMessage } : null;
   const releaseCoupon = async () => { if (db && discount) await db.rpc("release_coupon", { p_code: couponCode }); };
 
   const address = { line1: customer.line1, line2: customer.line2, city: customer.city, state: customer.state, pincode: customer.pincode };
@@ -75,7 +77,7 @@ export async function POST(req: Request) {
   // ---------- No database yet: WhatsApp message only ----------
   if (!db) {
     const ref = tempReference();
-    const text = whatsappMessage({ orderNumber: ref, lines, t, customer, note });
+    const text = whatsappMessage({ orderNumber: ref, lines, t, customer, note, giftBag: gift });
     return NextResponse.json({ mode: "whatsapp", orderNumber: ref, waUrl: whatsappUrl(settings.whatsapp, text), total: t.total });
   }
 
@@ -97,6 +99,8 @@ export async function POST(req: Request) {
       coupon_code: discount ? couponCode : null,
       shipping_paise: t.shipping,
       total_paise: t.total,
+      // gift columns only sent when used, so older databases keep working
+      ...(gift ? { gift_bag: true, gift_bag_paise: t.giftBag, gift_message: gift.message } : {}),
     })
     .select("id,order_number")
     .single();
@@ -112,7 +116,7 @@ export async function POST(req: Request) {
   }
 
   if (method === "whatsapp") {
-    const text = whatsappMessage({ orderNumber: order.order_number, lines, t, coupon: discount ? couponCode : undefined, customer, note });
+    const text = whatsappMessage({ orderNumber: order.order_number, lines, t, coupon: discount ? couponCode : undefined, customer, note, giftBag: gift });
     return NextResponse.json({ mode: "whatsapp", orderNumber: order.order_number, waUrl: whatsappUrl(settings.whatsapp, text), total: t.total });
   }
 

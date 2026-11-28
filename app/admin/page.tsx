@@ -11,11 +11,12 @@ export default async function Overview() {
   const db = adminClient()!;
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const [{ data: orders }, { data: variants }, { count: pendingReviews }, settings, online] = await Promise.all([
+  const [{ data: orders }, { data: variants }, { count: pendingReviews }, settings, online, { count: newEnquiries, error: enqErr }] = await Promise.all([
     db.from("orders").select("id,order_number,status,total_paise,customer_name,created_at,payment_method").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
     db.from("product_variants").select("sku,label,price_paise,stock,active,products(name)").eq("active", true),
     db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
     getSettings(), onlinePaymentsLive(),
+    db.from("bulk_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
   const list = orders ?? [];
   const sales = list.filter((o) => COUNTED.includes(o.status));
@@ -36,8 +37,10 @@ export default async function Overview() {
   return (
     <>
       <PageHead title="Overview" sub={`Ordering mode: ${online ? "Razorpay (online payment)" : "WhatsApp"} · change it in Settings`} />
-      {(unpriced.length > 0 || !settings.fssai) && (
+      {(unpriced.length > 0 || !settings.fssai || enqErr || (newEnquiries ?? 0) > 0) && (
         <div className="mb-6 space-y-2">
+          {enqErr && <p className="rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800"><b>Database update needed:</b> run <code>supabase/migrations/002_store_upgrade.sql</code> in Supabase → SQL Editor to switch on combos, gift bag, blog and bulk enquiries.</p>}
+          {(newEnquiries ?? 0) > 0 && <p className="rounded-xl bg-sky-50 px-4 py-3 text-[14px] text-sky-900"><b>{newEnquiries} new bulk enquir{newEnquiries === 1 ? "y" : "ies"}</b> waiting. <Link href="/admin/enquiries?status=new" className="font-semibold underline">Open</Link></p>}
           {unpriced.length > 0 && <p className="rounded-xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900"><b>{unpriced.length} pack size{unpriced.length > 1 ? "s" : ""} have no price yet</b> and show “Price coming soon”. <Link href="/admin/inventory" className="font-semibold underline">Add prices &amp; stock</Link></p>}
           {!settings.fssai && <p className="rounded-xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900">FSSAI number, legal name and address are missing. <Link href="/admin/settings" className="font-semibold underline">Add them in Settings</Link> before launch.</p>}
         </div>

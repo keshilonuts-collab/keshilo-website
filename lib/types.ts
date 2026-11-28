@@ -1,4 +1,11 @@
-export const CATEGORIES = ["almonds", "cashews", "raisins", "walnuts", "dates", "pistachios"] as const;
+export const CATEGORIES = ["almonds", "cashews", "raisins", "walnuts", "dates", "pistachios", "combos", "gifting"] as const;
+/** The six single-nut packs (combos and gifting are extra categories). */
+export const NUT_CATEGORIES = ["almonds", "cashews", "raisins", "walnuts", "dates", "pistachios"] as const;
+
+export const COLLECTIONS = { crowd_favourites: "Our crowd favourites", season_picks: "Picks of the season", latest_launches: "Latest launches" } as const;
+export type Collection = keyof typeof COLLECTIONS;
+export const NEEDS = { everyday: "Everyday Snacking", gifting: "Gift Ready", vrat: "Vrat Friendly", baking: "Baking & Sweets" } as const;
+export type Need = keyof typeof NEEDS;
 export type Category = (typeof CATEGORIES)[number];
 
 export interface Variant {
@@ -28,6 +35,11 @@ export interface Product {
   storageInfo: string;
   featured: boolean;
   bestseller: boolean;
+  isNew: boolean;
+  collections: string[];
+  needs: string[];
+  /** From approved reviews only; null when there are none. */
+  rating: { avg: number; count: number } | null;
   variants: Variant[];
 }
 

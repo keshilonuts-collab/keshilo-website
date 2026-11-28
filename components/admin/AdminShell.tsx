@@ -14,6 +14,8 @@ const NAV: Array<[string, string, string]> = [
   ["/admin/banners", "Banners", "▭"],
   ["/admin/reels", "Instagram", "▶"],
   ["/admin/reviews", "Reviews", "★"],
+  ["/admin/enquiries", "Bulk enquiries", "✉"],
+  ["/admin/blog", "Blog", "✎"],
   ["/admin/settings", "Settings", "⚙"],
   ["/admin/logs", "Activity log", "≡"],
 ];

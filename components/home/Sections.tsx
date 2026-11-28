@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { CATEGORY_META } from "@/lib/categories";
 import type { Reel, Review } from "@/lib/content";
-import { CATEGORIES, type Product } from "@/lib/types";
+import { type Product } from "@/lib/types";
+import { NAV_CATS } from "../Header";
 import { instagramUrl } from "@/lib/config";
 import { ProductCard } from "../ProductCard";
 import { ArrowIcon, BoxIcon, GemIcon, InstagramIcon, LeafIcon, PlayIcon, ShieldIcon, StarIcon, TruckIcon } from "../Icons";
@@ -23,14 +24,14 @@ export function Categories() {
   return (
     <section id="categories" className="wrap scroll-mt-28 py-14 sm:py-20">
       <SectionTitle eyebrow="Shop by category" title="Pick your favourite" />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
-        {CATEGORIES.map((c) => {
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+        {NAV_CATS.map((c) => {
           const m = CATEGORY_META[c];
           return (
             <li key={c}>
               <Link href={`/category/${c}`} className="group block overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-card">
                 <div className="relative aspect-square overflow-hidden bg-cream">
-                  <Image src={m.image} alt={m.label} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw" className="object-cover transition duration-500 group-hover:scale-110" />
+                  <Image src={m.image} alt={m.label} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-110" />
                 </div>
                 <div className="flex items-center justify-between px-3 py-3" style={{ background: m.color, color: m.text }}>
                   <span className="font-display text-[14px] font-bold tracking-wide">{m.label}</span>

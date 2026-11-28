@@ -28,7 +28,9 @@ export function Footer({ s }: { s: StoreSettings }) {
         <div>
           <h3 className="font-display text-[12px] font-semibold uppercase tracking-[0.25em] text-gold">Help</h3>
           <ul className="mt-4 space-y-2.5 text-[14px]">
-            <li><Link href="/about" className="hover:text-gold-light">About Us</Link></li>
+            <li><Link href="/about" className="hover:text-gold-light">Our Story</Link></li>
+            <li><Link href="/blog" className="hover:text-gold-light">Blog</Link></li>
+            <li><Link href="/bulk-order" className="hover:text-gold-light">Bulk / Corporate Orders</Link></li>
             <li><Link href="/contact" className="hover:text-gold-light">Contact</Link></li>
             <li><Link href="/track" className="hover:text-gold-light">Track Your Order</Link></li>
             <li><Link href="/policies/shipping" className="hover:text-gold-light">Shipping Policy</Link></li>
