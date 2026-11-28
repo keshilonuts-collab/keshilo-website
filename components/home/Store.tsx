@@ -8,6 +8,7 @@ import { Carousel, CarouselItem } from "../Carousel";
 import { ProductCard } from "../ProductCard";
 import { ArrowIcon, LeafIcon, ShieldIcon, TruckIcon, WhatsAppIcon, BoxIcon } from "../Icons";
 import { SectionTitle } from "./Sections";
+import { TotaFetch } from "./TotaFetch";
 
 const NEED_IMG: Record<Need, string> = {
   everyday: "/images/mix-bowl.webp",
@@ -73,7 +74,7 @@ export function TotaPromo({ giftBag }: { giftBag: { enabled: boolean; paise: num
           <p className="mt-3 text-[15px] text-muted sm:text-base">{sub}</p>
           <Link href={giftBag.enabled ? "/shop" : "/category/gifting"} className="btn-primary mt-5">{giftBag.enabled ? "Start shopping" : "Explore gifting"} <ArrowIcon className="h-4 w-4" /></Link>
         </div>
-        <Image src="/brand/tota.webp" alt="Keshilo’s tota mascot" width={425} height={720} className="mx-auto mt-6 h-52 w-auto drop-shadow-xl sm:mt-0 sm:h-72" />
+        <TotaFetch />
         <span className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/20 blur-2xl" />
       </div>
     </section>
