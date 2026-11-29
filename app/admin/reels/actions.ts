@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { back, logActivity, requireAdmin, safeUrl, uploadImage } from "@/lib/admin";
+import { back, logActivity, mirrorRemoteImage, requireAdmin, safeUrl, uploadImage } from "@/lib/admin";
 
 const P = "/admin/reels";
 const done = () => { revalidatePath("/"); revalidatePath(P); };
@@ -60,10 +60,15 @@ export async function refreshInstagram() {
     const res = await fetch(`https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=18&access_token=${encodeURIComponent(token!)}`, { cache: "no-store" });
     if (!res.ok) throw new Error(String(res.status));
     items = ((await res.json()) as { data?: M[] }).data ?? [];
-  } catch { back(P, "Instagram did not respond. The token may have expired.", "error"); }
-  const rows = items.filter((m) => m.permalink && (m.thumbnail_url || m.media_url)).map((m) => ({
-    ig_id: m.id, kind: m.media_type === "VIDEO" ? "reel" : "post", caption: (m.caption ?? "").slice(0, 500),
-    media_url: m.media_url ?? "", cover_url: m.media_type === "VIDEO" ? m.thumbnail_url ?? "" : m.media_url ?? "", permalink: m.permalink, posted_at: m.timestamp,
+  } catch { back(P, "Instagram did not respond. The token may have expired (they last 60 days): make a new one and update INSTAGRAM_ACCESS_TOKEN in Vercel.", "error"); }
+  const picked = items.filter((m) => m.permalink && (m.thumbnail_url || m.media_url));
+  // Save each cover into our own storage, because Instagram's image links stop working after a few days.
+  const rows = await Promise.all(picked.map(async (m) => {
+    const cover = m.media_type === "VIDEO" ? m.thumbnail_url ?? "" : m.media_url ?? "";
+    return {
+      ig_id: m.id, kind: m.media_type === "VIDEO" ? "reel" : "post", caption: (m.caption ?? "").slice(0, 500),
+      media_url: m.media_type === "VIDEO" ? "" : m.media_url ?? "", cover_url: cover ? await mirrorRemoteImage(db, cover, m.id) : "", permalink: m.permalink, posted_at: m.timestamp,
+    };
   }));
   // Upsert keeps your featured/hidden choices (only media fields are updated).
   if (rows.length) await db.from("instagram_posts").upsert(rows, { onConflict: "ig_id" });

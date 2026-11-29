@@ -44,7 +44,7 @@ export const MAX_UPLOAD = 5 * 1024 * 1024;
  * Checks declared type, real file signature (magic bytes) and size; the stored
  * name is random so users can't overwrite files or inject paths.
  */
-async function compressImage(buf: Buffer): Promise<Buffer | null> {
+export async function compressImage(buf: Buffer): Promise<Buffer | null> {
   try {
     const sharp = (await import("sharp")).default;
     const out = await sharp(buf, { limitInputPixels: 40_000_000 }).rotate().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
@@ -80,3 +80,25 @@ export function safeUrl(v: FormDataEntryValue | null): string {
 
 export const back = (path: string, msg: string, kind: "ok" | "error" = "ok") =>
   redirect(`${path}${path.includes("?") ? "&" : "?"}${kind}=${encodeURIComponent(msg)}`);
+
+/**
+ * Copies an image from Instagram's CDN into our storage bucket. Instagram image links expire after
+ * a few days, so imported covers would go blank without this. Returns the original URL on failure.
+ */
+export async function mirrorRemoteImage(db: Db, url: string, name: string): Promise<string> {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || !/(cdninstagram\.com|fbcdn\.net)$/.test(u.hostname)) return url;
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return url;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length === 0 || buf.length > MAX_UPLOAD) return url;
+    const small = await compressImage(buf);
+    const path = `reels/ig-${name.replace(/[^a-zA-Z0-9_-]/g, "")}.${small ? "webp" : "jpg"}`;
+    const { error } = await db.storage.from("media").upload(path, small ?? buf, { contentType: small ? "image/webp" : "image/jpeg", cacheControl: "31536000", upsert: true });
+    if (error) return url;
+    return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  } catch {
+    return url;
+  }
+}
