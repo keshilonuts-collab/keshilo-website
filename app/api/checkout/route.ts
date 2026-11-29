@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyOwnerNewOrder } from "@/lib/notify";
 import { checkoutSchema } from "@/lib/checkout-schema";
 import { STORE, whatsappUrl } from "@/lib/config";
 import { buildLines, OrderError, tempReference, totals, whatsappMessage, type OrderLine } from "@/lib/orders";
@@ -125,6 +126,12 @@ export async function POST(req: Request) {
     await releaseCoupon();
     return fail("Could not save your order. Please try again.", 500);
   }
+
+  // Email the owner straight away (runs after the response is sent, never blocks the customer).
+  after(() => notifyOwnerNewOrder({
+    orderNumber: order.order_number, orderId: order.id, method, lines, t, coupon: discount ? couponCode : null,
+    customer, note, gift, shopEmail: settings.email,
+  }));
 
   if (method === "whatsapp") {
     const text = whatsappMessage({ orderNumber: order.order_number, lines, t, coupon: discount ? couponCode : undefined, customer, note, giftBag: gift });

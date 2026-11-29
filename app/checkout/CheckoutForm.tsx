@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { WhatsAppIcon, ShieldIcon } from "@/components/Icons";
 import { rupees } from "@/lib/format";
@@ -56,6 +56,8 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
   const { rows, subtotal, lines, clear, shop } = useCart();
   const router = useRouter();
   const [form, setForm] = useState<Form>(EMPTY);
+  // Second entry of the mobile number, to catch typos before the order is placed.
+  const [phone2, setPhone2] = useState("");
   const [note, setNote] = useState("");
   const [gift, setGift] = useState({ on: false, message: "" });
   const [coupon, setCoupon] = useState({ input: "", code: "", discount: 0, msg: "", busy: false });
@@ -65,10 +67,10 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
 
   useEffect(() => {
     const def = addresses[0];
-    if (def) { setForm({ ...EMPTY, ...def, email: accountEmail }); return; }
+    if (def) { setForm({ ...EMPTY, ...def, email: accountEmail }); setPhone2(def.phone); return; }
     try {
       const saved = localStorage.getItem("keshilo-address");
-      if (saved) setForm({ ...EMPTY, ...JSON.parse(saved) });
+      if (saved) { const f = { ...EMPTY, ...JSON.parse(saved) }; setForm(f); setPhone2(f.phone); }
       else if (accountEmail) setForm((f) => ({ ...f, email: accountEmail }));
     } catch { /* ignore */ }
   }, [addresses, accountEmail]);
@@ -95,6 +97,9 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const digits = (v: string) => v.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(digits(form.phone))) { setError({ msg: "Enter a valid 10-digit mobile number.", field: "phone" }); document.getElementById("phone")?.focus(); return; }
+    if (digits(form.phone) !== digits(phone2)) { setError({ msg: "The two mobile numbers don’t match. Please check and type it again.", field: "phone2" }); document.getElementById("phone2")?.focus(); return; }
     setBusy(true);
     try {
       try { localStorage.setItem("keshilo-address", JSON.stringify({ ...form, email: "" })); } catch { /* ignore */ }
@@ -160,19 +165,38 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
           {addresses.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {addresses.map((a) => (
-                <button key={a.id} type="button" onClick={() => setForm({ ...EMPTY, ...a, email: form.email })} className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-forest hover:border-forest">{a.label}: {a.city}</button>
+                <button key={a.id} type="button" onClick={() => { setForm({ ...EMPTY, ...a, email: form.email }); setPhone2(a.phone); }} className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-forest hover:border-forest">{a.label}: {a.city}</button>
               ))}
             </div>
           )}
           <div className="mt-3 grid grid-cols-2 gap-4">
             {FIELDS.map((f) => (
-              <div key={f.id} className={"span" in f && f.span === 2 ? "col-span-2" : "col-span-2 sm:col-span-1"}>
+            <Fragment key={f.id}>
+              <div className={"span" in f && f.span === 2 ? "col-span-2" : "col-span-2 sm:col-span-1"}>
                 <label htmlFor={f.id} className="label">{f.label}</label>
                 <input id={f.id} name={f.id} autoComplete={f.auto} type={"type" in f ? f.type : "text"} inputMode={"mode" in f ? f.mode : undefined}
                   maxLength={"max" in f ? f.max : 160} required={!("optional" in f)} value={form[f.id]}
                   onChange={(e) => setForm({ ...form, [f.id]: e.target.value })} aria-invalid={error?.field === f.id}
                   className={`field ${error?.field === f.id ? "border-red-500" : ""}`} />
+                {f.id === "phone" && <p className="mt-1 text-[12px] text-muted">We’ll confirm your order on this number.</p>}
               </div>
+              {f.id === "phone" && (() => {
+                const d = (v: string) => v.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+                const mismatch = d(phone2).length >= 10 && d(phone2) !== d(form.phone);
+                const match = d(phone2).length === 10 && d(phone2) === d(form.phone);
+                return (
+                  <div key="phone2" className="col-span-2 sm:col-span-1">
+                    <label htmlFor="phone2" className="label">Confirm mobile number</label>
+                    <input id="phone2" name="phone2" type="tel" inputMode="tel" autoComplete="off" required maxLength={16} value={phone2}
+                      onChange={(e) => setPhone2(e.target.value)} onPaste={(e) => e.preventDefault()} aria-invalid={mismatch || error?.field === "phone2"}
+                      className={`field ${mismatch || error?.field === "phone2" ? "border-red-500" : match ? "border-forest" : ""}`} />
+                    <p className={`mt-1 text-[12px] ${mismatch ? "text-red-700" : match ? "text-forest" : "text-muted"}`} aria-live="polite">
+                      {mismatch ? "Numbers don’t match" : match ? "✓ Numbers match" : "Type the same number again"}
+                    </p>
+                  </div>
+                );
+              })()}
+            </Fragment>
             ))}
             <div className="col-span-2">
               <label htmlFor="note" className="label">Note for us (optional)</label>

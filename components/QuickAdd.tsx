@@ -13,6 +13,8 @@ import { useCart } from "./cart/CartProvider";
 export function QuickAdd({ p }: { p: Product }) {
   const { add } = useCart();
   const buyable = p.variants.filter(isBuyable);
+  // All switched-on sizes are shown; ones without a price or stock appear crossed out.
+  const sizes = p.variants.filter((v) => v.active);
   const [sku, setSku] = useState(buyable[0]?.sku);
   const selected = buyable.find((v) => v.sku === sku) ?? buyable[0];
 
@@ -40,19 +42,23 @@ export function QuickAdd({ p }: { p: Product }) {
         <p className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-[16px] font-bold tabular-nums text-forest">{rupees(selected.pricePaise)}</span>
           {mrp > 0 && <s className="text-[12px] tabular-nums text-muted">{rupees(mrp)}</s>}
-          {buyable.length > 1 && <span className="text-[12px] text-muted">/ {selected.label}</span>}
+          {sizes.length > 1 && <span className="text-[12px] text-muted">/ {selected.label}</span>}
         </p>
         {mrp > 0 && <p className="text-[12px] font-semibold text-[#128C4B]">Save {rupees(mrp - selected.pricePaise)}</p>}
       </div>
       <div className="mt-auto space-y-2 pt-3">
-        {buyable.length > 1 && (
+        {sizes.length > 1 && (
           <div className="flex gap-1" role="radiogroup" aria-label="Pack size">
-            {buyable.map((v) => (
-              <button key={v.sku} type="button" role="radio" aria-checked={selected.sku === v.sku} onClick={() => setSku(v.sku)}
-                className={`min-h-[34px] flex-1 rounded-full border px-1 text-[12px] font-semibold transition ${selected.sku === v.sku ? "border-forest bg-forest text-cream" : "border-line text-forest hover:border-forest"}`}>
-                {v.label.replace(" ", "")}
-              </button>
-            ))}
+            {sizes.map((v) => {
+              const ok = isBuyable(v);
+              return (
+                <button key={v.sku} type="button" role="radio" aria-checked={selected.sku === v.sku} disabled={!ok} onClick={() => setSku(v.sku)}
+                  title={ok ? undefined : v.pricePaise === null ? "Price on request" : "Out of stock"}
+                  className={`min-h-[34px] flex-1 rounded-full border px-1 text-[12px] font-semibold transition ${selected.sku === v.sku ? "border-forest bg-forest text-cream" : ok ? "border-line text-forest hover:border-forest" : "cursor-not-allowed border-dashed border-line text-muted line-through opacity-60"}`}>
+                  {v.label.replace(" ", "")}
+                </button>
+              );
+            })}
           </div>
         )}
         <button type="button" onClick={() => add(selected.sku)} className="btn-primary min-h-[42px] w-full px-3 text-[14px]">Add to Cart</button>
