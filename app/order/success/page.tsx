@@ -4,7 +4,7 @@ import { getSettings } from "@/lib/settings";
 import { whatsappUrl } from "@/lib/config";
 import { SendOnWhatsApp } from "./SendOnWhatsApp";
 
-export const metadata: Metadata = { title: "Order placed", robots: { index: false } };
+export const metadata: Metadata = { title: "Order placed", description: "Thank you for ordering from Keshilo Nuts.", robots: { index: false } };
 
 export default async function SuccessPage({ searchParams }: { searchParams: Promise<{ no?: string; via?: string }> }) {
   const { no, via } = await searchParams;

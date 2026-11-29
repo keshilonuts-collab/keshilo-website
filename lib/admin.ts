@@ -44,6 +44,16 @@ export const MAX_UPLOAD = 5 * 1024 * 1024;
  * Checks declared type, real file signature (magic bytes) and size; the stored
  * name is random so users can't overwrite files or inject paths.
  */
+async function compressImage(buf: Buffer): Promise<Buffer | null> {
+  try {
+    const sharp = (await import("sharp")).default;
+    const out = await sharp(buf, { limitInputPixels: 40_000_000 }).rotate().resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    return out.length < buf.length ? out : null;
+  } catch {
+    return null; // keep the original if compression isn't available
+  }
+}
+
 export async function uploadImage(db: Db, file: FormDataEntryValue | null, folder: "products" | "banners" | "reels" | "blog"): Promise<string | null> {
   if (!(file instanceof File) || file.size === 0) return null;
   if (file.size > MAX_UPLOAD) throw new Error("Image is larger than 5 MB.");
@@ -51,8 +61,11 @@ export async function uploadImage(db: Db, file: FormDataEntryValue | null, folde
   if (!t) throw new Error("Only JPG, PNG, WebP or AVIF images are allowed.");
   const buf = Buffer.from(await file.arrayBuffer());
   if (!t.magic(buf)) throw new Error("This file is not a valid image.");
-  const path = `${folder}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${t.ext}`;
-  const { error } = await db.storage.from("media").upload(path, buf, { contentType: file.type, cacheControl: "31536000", upsert: false });
+  // Compress before storing: max 1800 px wide, WebP, metadata (GPS etc.) stripped.
+  const small = await compressImage(buf);
+  const ext = small ? "webp" : t.ext;
+  const path = `${folder}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await db.storage.from("media").upload(path, small ?? buf, { contentType: small ? "image/webp" : file.type, cacheControl: "31536000", upsert: false });
   if (error) throw new Error("Upload failed: " + error.message);
   return db.storage.from("media").getPublicUrl(path).data.publicUrl;
 }

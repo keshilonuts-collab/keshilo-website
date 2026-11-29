@@ -35,7 +35,7 @@ export function BuyBox({ product, whatsapp }: { product: Product; whatsapp: stri
           ))}
         </div>
       </fieldset>
-      <p className="text-[13px] text-muted">SKU: <span className="font-mono">{v.sku}</span> · {!priced ? "Price coming soon" : inStock ? (v.stock <= 5 ? <b className="text-gold-dark">Only {v.stock} left</b> : <span className="text-forest">In stock</span>) : <b className="text-red-700">Out of stock</b>}</p>
+      <p className="text-[13px] text-muted">SKU: <span className="font-mono">{v.sku}</span> · {!priced ? "Price on request" : inStock ? (v.stock <= 5 ? <b className="text-gold-dark">Only {v.stock} left</b> : <span className="text-forest">In stock</span>) : <b className="text-red-700">Out of stock</b>}</p>
       {priced && inStock && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(0,0,0,.08)] backdrop-blur lg:hidden">
           <div className="min-w-0 flex-1 leading-tight">

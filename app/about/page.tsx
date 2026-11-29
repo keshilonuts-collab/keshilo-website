@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "About us", description: "The story behind Keshilo Nuts.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About us", description: "The story behind Keshilo Nuts: premium almonds, cashews, raisins, walnuts, dates and pistachios, packed fresh in resealable pouches.", alternates: { canonical: "/about" } };
 
 // Owner to review: keep only statements that describe how Keshilo actually works.
 const STEPS = [

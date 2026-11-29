@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProducts } from "@/lib/catalog";
 import { WishlistClient } from "./WishlistClient";
 
-export const metadata: Metadata = { title: "Wishlist", robots: { index: false } };
+export const metadata: Metadata = { title: "Wishlist", description: "Dry fruits you saved for later at Keshilo Nuts.", robots: { index: false } };
 
 export default async function WishlistPage() {
   const products = await getProducts();

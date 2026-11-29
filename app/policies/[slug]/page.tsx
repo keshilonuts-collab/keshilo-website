@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import type { StoreSettings } from "@/lib/config";
 
@@ -56,13 +57,29 @@ const POLICIES: Record<string, Policy> = {
   },
 };
 
+// Turns the shop phone number and email inside policy text into tap-to-call / tap-to-email links.
+function linkify(text: string, s: StoreSettings): ReactNode {
+  const parts: Array<[string, string]> = [];
+  if (s.phone) parts.push([s.phone, `tel:${s.phone.replace(/\s/g, "")}`]);
+  if (s.email) parts.push([s.email, `mailto:${s.email}`]);
+  let nodes: Array<string | ReactNode> = [text];
+  for (const [needle, href] of parts) {
+    nodes = nodes.flatMap((n, i): Array<string | ReactNode> => {
+      if (typeof n !== "string" || !n.includes(needle)) return [n];
+      const bits = n.split(needle);
+      return bits.flatMap((b, j) => (j < bits.length - 1 ? [b, <a key={`${needle}-${i}-${j}`} href={href} className="font-semibold text-forest underline">{needle}</a>] : [b]));
+    });
+  }
+  return nodes;
+}
+
 export const revalidate = 300;
 export function generateStaticParams() { return Object.keys(POLICIES).map((slug) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = POLICIES[slug];
-  return p ? { title: p.title, alternates: { canonical: `/policies/${slug}` } } : {};
+  return p ? { title: p.title, description: `${p.title} for Keshilo Nuts: how orders, delivery, returns and your data are handled.`, alternates: { canonical: `/policies/${slug}` } } : {};
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -73,7 +90,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
     <section className="wrap max-w-3xl py-12">
       <h1 className="h-display text-3xl">{p.title}</h1>
       <div className="prose-k mt-4">
-        {p.body(s, online).map(([h, t]) => (<div key={h}><h2>{h}</h2><p>{t}</p></div>))}
+        {p.body(s, online).map(([h, t]) => (<div key={h}><h2>{h}</h2><p>{linkify(t, s)}</p></div>))}
         {s.legalName && <p className="mt-8 text-[13px]">This website is operated by {s.legalName}{s.address ? `, ${s.address}` : ""}.</p>}
       </div>
     </section>

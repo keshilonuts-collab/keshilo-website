@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutForm, type SavedAddress } from "./CheckoutForm";
 import { serverClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const metadata: Metadata = { title: "Checkout", description: "Review your Keshilo Nuts order and send it on WhatsApp.", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {

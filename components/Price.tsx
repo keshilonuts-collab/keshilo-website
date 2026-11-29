@@ -1,7 +1,7 @@
 import { discountPct, rupees } from "@/lib/format";
 
 export function Price({ price, mrp, size = "md" }: { price: number | null; mrp: number | null; size?: "sm" | "md" | "lg" }) {
-  if (price === null) return <span className="text-[13px] font-semibold italic text-muted">Price coming soon</span>;
+  if (price === null) return <span className="text-[13px] font-semibold italic text-muted">Price on request</span>;
   const off = mrp ? discountPct(price, mrp) : 0;
   const big = size === "lg" ? "text-3xl" : size === "sm" ? "text-[15px]" : "text-lg";
   return (

@@ -50,7 +50,7 @@ export function HeaderActions() {
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ hasBlog = false }: { hasBlog?: boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -58,7 +58,7 @@ export function MobileNav() {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
-  const links: Array<[string, string]> = [["/", "Home"], ["/shop", "Shop All"], ["/category/gifting", "Gifting"], ["/category/combos", "Combos"], ["/bulk-order", "Bulk / Corporate Orders"], ["/blog", "Blog"], ["/about", "Our Story"], ["/contact", "Contact"]];
+  const links: Array<[string, string]> = [["/", "Home"], ["/shop", "Shop All"], ["/category/gifting", "Gifting"], ["/category/combos", "Combos"], ["/bulk-order", "Bulk / Corporate Orders"], ...(hasBlog ? [["/blog", "Blog"] as [string, string]] : []), ["/about", "Our Story"], ["/contact", "Contact"]];
   return (
     <div className="md:hidden">
       <button onClick={() => setOpen(true)} className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-cream hover:bg-white/10" aria-label="Open menu" aria-expanded={open}><MenuIcon className="h-6 w-6" /></button>
@@ -66,7 +66,7 @@ export function MobileNav() {
         <button tabIndex={open ? 0 : -1} className={`absolute inset-0 bg-forest-ink/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} aria-label="Close menu" />
         <nav className={`absolute left-0 top-0 flex h-full w-[86%] max-w-sm flex-col overflow-y-auto bg-forest-deep text-cream shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "-translate-x-full"}`} aria-label="Mobile">
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-            <Logo size="sm" />
+            <Link href="/" tabIndex={open ? 0 : -1} aria-label="Keshilo Nuts home" onClick={() => setOpen(false)}><Logo size="sm" /></Link>
             <button tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10" aria-label="Close"><CloseIcon /></button>
           </div>
           <ul className="px-3 py-3 text-[16px] font-semibold">

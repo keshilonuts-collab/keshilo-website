@@ -9,7 +9,7 @@ import { Logo } from "./Logo";
 /** Category order in the nav: gifting & combos first, then the six nuts, then bulk orders. */
 export const NAV_CATS = ["gifting", "combos", ...CATEGORIES.filter((c) => c !== "gifting" && c !== "combos")] as const;
 
-export function Header({ online, s }: { online: boolean; s: StoreSettings }) {
+export function Header({ online, s, hasBlog = false }: { online: boolean; s: StoreSettings; hasBlog?: boolean }) {
   // Only true, current claims go in the strip.
   const claims = [
     s.announcement,
@@ -31,7 +31,7 @@ export function Header({ online, s }: { online: boolean; s: StoreSettings }) {
       {/* Only the logo/search/cart bar stays on screen while scrolling */}
       <header className="sticky top-0 z-40 bg-forest-deep shadow-[0_2px_10px_rgba(0,0,0,.18)]">
         <div className="wrap flex h-16 items-center gap-3 md:h-[76px] md:gap-6">
-          <MobileNav />
+          <MobileNav hasBlog={hasBlog} />
           <Link href="/" aria-label="Keshilo Nuts home" className="shrink-0">
             <span className="md:hidden"><Logo size="sm" /></span>
             <span className="hidden md:inline"><Logo /></span>

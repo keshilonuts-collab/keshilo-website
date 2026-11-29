@@ -15,7 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const m = CATEGORY_META[slug as Category];
   if (!m) return {};
-  return { title: `${m.label} — 50 g, 100 g, 250 g`, description: `Buy Keshilo ${m.pack} online.`, alternates: { canonical: `/category/${slug}` }, openGraph: { images: [m.pouch] } };
+  const nut = (NUT_CATEGORIES as readonly string[]).includes(slug);
+  const title = nut ? `${m.label}: 50 g, 100 g & 250 g packs` : `${m.label}: dry fruit ${slug === "gifting" ? "gift boxes" : "combo packs"}`;
+  const description = nut
+    ? `Buy Keshilo ${m.pack} online in resealable 50 g, 100 g and 250 g pouches. Packed fresh, delivered across India. Order on WhatsApp.`
+    : `Keshilo ${m.pack}: premium dry fruit ${slug === "gifting" ? "gift boxes for festivals, weddings and corporate gifting" : "combos at better value"}. Custom boxes on bulk orders. Order on WhatsApp.`;
+  return { title, description, alternates: { canonical: `/category/${slug}` }, openGraph: { images: [m.pouch] } };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {

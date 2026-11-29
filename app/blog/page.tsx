@@ -32,7 +32,7 @@ export default async function Blog() {
           ))}
         </ul>
       ) : (
-        <div className="card mt-8 p-10 text-center"><p className="font-serif text-2xl italic text-forest">First posts coming soon</p></div>
+        <div className="card mt-8 p-10 text-center"><p className="font-serif text-2xl italic text-forest">New posts are on the way</p></div>
       )}
     </section>
   );

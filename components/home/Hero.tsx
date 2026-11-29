@@ -25,8 +25,9 @@ export function Hero({ banners }: { banners: Banner[] }) {
           </div>
         </div>
         <div className="relative overflow-hidden">
-          <HeroVideo className="absolute inset-0 h-full w-full object-cover object-[50%_62%]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-forest-deep via-forest-deep/10 to-transparent" />
+          <HeroVideo className="absolute inset-0 h-full w-full object-cover object-[42%_62%] md:object-[50%_62%]" />
+          {/* Short soft fade on the left edge only, so the tota stays fully visible */}
+          <div className="absolute inset-y-0 left-0 w-[22%] bg-gradient-to-r from-forest-deep to-transparent md:w-[45%] md:via-forest-deep/20" />
         </div>
       </div>
     </section>

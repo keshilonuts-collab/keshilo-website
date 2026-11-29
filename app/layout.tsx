@@ -1,3 +1,4 @@
+import { getBlogPosts } from "@/lib/content";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -51,7 +52,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0F2A1B", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [products, settings, online] = await Promise.all([getProducts(), getSettings(), onlinePaymentsLive()]);
+  const [products, settings, online, posts] = await Promise.all([getProducts(), getSettings(), onlinePaymentsLive(), getBlogPosts(1)]);
+  const hasBlog = posts.length > 0; // hide Blog links until the first post is published
   const lite = products.flatMap((p) =>
     p.variants.filter((v) => v.active).map((v) => ({ sku: v.sku, slug: p.slug, name: p.name, label: v.label, image: p.image, pricePaise: v.pricePaise, stock: v.stock })),
   );
@@ -64,8 +66,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <CartProvider catalog={lite} shop={shop}>
           <SiteChrome
-            header={<Header online={online} s={settings} />}
-            footer={<Footer s={settings} />}
+            header={<Header online={online} s={settings} hasBlog={hasBlog} />}
+            footer={<Footer s={settings} hasBlog={hasBlog} />}
             demo={shop.demo}
           >
             {children}

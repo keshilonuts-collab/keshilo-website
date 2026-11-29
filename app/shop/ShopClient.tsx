@@ -37,8 +37,8 @@ export function ShopClient({ products, initialCategory, initialQuery, initialNee
   if (lockCategory && cat && !products.some((p) => p.category === cat)) {
     return (
       <div className="card mt-8 p-10 text-center">
-        <p className="font-serif text-2xl italic text-forest">Coming soon</p>
-        <p className="mt-2 text-muted">We’re putting these together. Message us for current options or a custom pack.</p>
+        <p className="font-serif text-2xl italic text-forest">Made to order</p>
+        <p className="mt-2 text-muted">Tell us the occasion and budget, and we’ll put together a pack for you. Message us for current options.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href={whatsappUrl(shop.whatsapp, "Hi Keshilo Nuts! I'm interested in combos / gift boxes.")} target="_blank" rel="noopener noreferrer" className="btn bg-[#25D366] text-white">Ask on WhatsApp</a>
           <Link href="/bulk-order" className="btn-outline">Bulk / corporate order</Link>

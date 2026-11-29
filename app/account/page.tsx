@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import { AuthForm } from "./AuthForm";
 import { SignOut } from "./SignOut";
 
-export const metadata: Metadata = { title: "My account", robots: { index: false } };
+export const metadata: Metadata = { title: "My account", description: "Sign in to see your Keshilo Nuts orders, saved addresses and profile.", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {

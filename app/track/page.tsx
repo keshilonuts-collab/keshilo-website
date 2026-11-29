@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { TrackForm } from "./TrackForm";
 
-export const metadata: Metadata = { title: "Track your order", alternates: { canonical: "/track" } };
+export const metadata: Metadata = { title: "Track your order", description: "Check the status of your Keshilo Nuts order with your order number and mobile number.", alternates: { canonical: "/track" } };
 
 export default function TrackPage() {
   return (

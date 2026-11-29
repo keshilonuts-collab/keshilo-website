@@ -47,7 +47,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
               </p>
               {save > 0 && <p className="text-[12px] font-semibold text-[#128C4B]">Save {rupees(save)}</p>}
             </>
-          ) : <p className="text-[13px] font-semibold italic text-muted">Price coming soon</p>}
+          ) : <p className="text-[13px] font-semibold italic text-muted">Price on request</p>}
         </div>
         <div className="mt-auto pt-3"><QuickAdd p={p} /></div>
       </div>
