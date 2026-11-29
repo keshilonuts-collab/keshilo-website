@@ -48,7 +48,10 @@ export function BuyBox({ product, whatsapp }: { product: Product; whatsapp: stri
       {priced && inStock ? (
         <div className="flex flex-wrap items-center gap-3">
           <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, Math.min(max, q)))} max={max} />
-          <button type="button" onClick={() => { if (add(v.sku, qty)) setAdded(true); }} className="btn-primary flex-1">{added ? "Added — add more" : "Add to Cart"}</button>
+          <button type="button" onClick={() => { if (add(v.sku, qty)) setAdded(true); }} className="btn-primary flex-1">
+            {added ? "Added — add more" : "Add to Cart"} · <span className="tabular-nums">{rupees(v.pricePaise! * qty)}</span>
+          </button>
+          {qty > 1 && <p className="w-full text-[13px] text-muted" aria-live="polite">{qty} × {rupees(v.pricePaise!)} = <b className="text-forest">{rupees(v.pricePaise! * qty)}</b></p>}
         </div>
       ) : (
         <a href={whatsappUrl(whatsapp, `Hi Keshilo Nuts! I'm interested in ${product.name} (${v.label}). Please share the price and availability.`)} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] text-white hover:brightness-95">
