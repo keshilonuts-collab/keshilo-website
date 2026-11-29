@@ -2,7 +2,7 @@ import Link from "next/link";
 import { adminClient } from "@/lib/supabase/server";
 import { Empty, Flash, PageHead, Panel, Table } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
-import { adjustStock, saveVariant } from "../products/actions";
+import { adjustStock, saveVariantsBulk } from "../products/actions";
 
 type V = { id: string; sku: string; label: string; price_paise: number | null; mrp_paise: number | null; stock: number; active: boolean; sort: number; product_id: string; products: { name: string; sort: number } | null };
 const r = (p: number | null) => (p === null ? "" : String(p / 100));
@@ -18,30 +18,29 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
   const inp = "field px-2 py-2 text-[14px]";
   return (
     <>
-      <PageHead title="Inventory & prices" sub="Edit every pack size in one place. Prices in rupees; empty price = “Price coming soon”." />
+      <PageHead title="Inventory & prices" sub="Edit every pack size in one place. Prices in rupees; empty price = “Price on request”." />
       <Flash ok={sp.ok} error={sp.error} />
       <Panel className="mb-6">
         {list.length ? (
-          <Table head={["Product", "SKU", "Price ₹", "MRP ₹", "Stock", "On", ""]}>
-            {list.map((v) => (
-              <tr key={v.id} className={v.price_paise === null ? "bg-amber-50/60" : v.stock === 0 ? "bg-red-50/50" : ""}>
-                <td className="px-3 py-2"><Link href={`/admin/products/${v.product_id}`} className="font-semibold text-forest hover:underline">{v.products?.name}</Link><br /><span className="text-[12px] text-muted">{v.label}</span></td>
-                <td className="px-3 py-2 font-mono text-[12px]">{v.sku}</td>
-                <td className="px-3 py-2" colSpan={5}>
-                  <form action={saveVariant} className="grid grid-cols-[90px_90px_80px_40px_auto] items-center gap-2">
-                    <input type="hidden" name="product_id" value={v.product_id} /><input type="hidden" name="variant_id" value={v.id} />
-                    <input type="hidden" name="label" value={v.label} /><input type="hidden" name="sku" value={v.sku} /><input type="hidden" name="sort" value={v.sort} />
-                    <input type="hidden" name="return" value="/admin/inventory" />
-                    <input name="price" defaultValue={r(v.price_paise)} inputMode="decimal" placeholder="—" className={inp} aria-label={`Price for ${v.sku}`} />
-                    <input name="mrp" defaultValue={r(v.mrp_paise)} inputMode="decimal" placeholder="—" className={inp} aria-label={`MRP for ${v.sku}`} />
-                    <input name="stock" type="number" min={0} defaultValue={v.stock} className={inp} aria-label={`Stock for ${v.sku}`} />
-                    <input type="checkbox" name="active" defaultChecked={v.active} className="h-4 w-4 accent-[#173A26]" aria-label={`${v.sku} visible`} />
-                    <Submit variant="outline" className="!min-h-[38px] !px-3">Save</Submit>
-                  </form>
-                </td>
-              </tr>
-            ))}
-          </Table>
+          <form action={saveVariantsBulk}>
+            <input type="hidden" name="return" value="/admin/inventory" />
+            <p className="mb-3 text-[13px] text-muted">Change as many prices and stock numbers as you like, then press <b>Save all changes</b> once.</p>
+            <Table head={["Product", "SKU", "Price ₹", "MRP ₹", "Stock", "On"]}>
+              {list.map((v) => (
+                <tr key={v.id} className={v.price_paise === null ? "bg-amber-50/60" : v.stock === 0 ? "bg-red-50/50" : ""}>
+                  <td className="px-3 py-2"><input type="hidden" name="ids" value={v.id} /><Link href={`/admin/products/${v.product_id}`} className="font-semibold text-forest hover:underline">{v.products?.name}</Link><br /><span className="text-[12px] text-muted">{v.label}</span></td>
+                  <td className="px-3 py-2 font-mono text-[12px]">{v.sku}</td>
+                  <td className="px-2 py-2"><input name={`price_${v.id}`} defaultValue={r(v.price_paise)} inputMode="decimal" placeholder="—" className={`${inp} w-[90px]`} aria-label={`Price for ${v.sku}`} /></td>
+                  <td className="px-2 py-2"><input name={`mrp_${v.id}`} defaultValue={r(v.mrp_paise)} inputMode="decimal" placeholder="—" className={`${inp} w-[90px]`} aria-label={`MRP for ${v.sku}`} /></td>
+                  <td className="px-2 py-2"><input name={`stock_${v.id}`} type="number" min={0} defaultValue={v.stock} className={`${inp} w-[80px]`} aria-label={`Stock for ${v.sku}`} /></td>
+                  <td className="px-2 py-2"><input type="checkbox" name={`active_${v.id}`} defaultChecked={v.active} className="h-4 w-4 accent-[#173A26]" aria-label={`${v.sku} visible`} /></td>
+                </tr>
+              ))}
+            </Table>
+            <div className="sticky bottom-3 z-10 mt-4 flex justify-end">
+              <Submit className="shadow-lg">Save all changes</Submit>
+            </div>
+          </form>
         ) : <Empty>No pack sizes yet.</Empty>}
       </Panel>
 

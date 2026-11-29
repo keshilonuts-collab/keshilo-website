@@ -132,6 +132,57 @@ export async function saveVariant(form: FormData) {
   back(ret, `${v.data!.label} saved.`);
 }
 
+/**
+ * Saves many pack sizes in one go (product page and Inventory page), so typing several prices
+ * and pressing one Save keeps them all. Fields are named `<field>_<variantId>`; `ids` lists the rows.
+ * Everything is checked first and nothing is saved if any row is wrong.
+ */
+export async function saveVariantsBulk(form: FormData) {
+  const { db, user } = await requireAdmin();
+  const to = String(form.get("return") || "/admin/inventory");
+  const ret = to.startsWith("/admin/") ? to : "/admin/inventory";
+  const ids = form.getAll("ids").map(String).filter((id) => uuid.safeParse(id).success).slice(0, 500);
+  if (!ids.length) back(ret, "Nothing to save.", "error");
+
+  const { data: beforeRows } = await db.from("product_variants").select("id,product_id,label,sku,sort,price_paise,mrp_paise,stock,active").in("id", ids);
+  const before = new Map((beforeRows ?? []).map((r) => [r.id as string, r]));
+
+  type Row = { id: string; product_id: string; label: string; sku: string; sort: number; price_paise: number | null; mrp_paise: number | null; stock: number; active: boolean };
+  const rows: Row[] = [];
+  for (const id of ids) {
+    const old = before.get(id);
+    if (!old) continue;
+    const get = (k: string) => form.get(`${k}_${id}`);
+    const name = String(get("label") ?? old.label);
+    const v = variantSchema.safeParse({ label: get("label") ?? old.label, sku: get("sku") ?? old.sku, sort: get("sort") ?? old.sort });
+    if (!v.success) back(ret, `${name}: ${v.error.issues[0]?.message ?? "check this pack size"}`, "error");
+    const price = toPaise(get("price")); const mrp = toPaise(get("mrp"));
+    if (Number.isNaN(price) || Number.isNaN(mrp)) back(ret, `${old.sku}: price and MRP must be numbers in rupees, e.g. 189 or 189.50`, "error");
+    if (price !== null && price <= 0) back(ret, `${old.sku}: price must be more than 0.`, "error");
+    if (mrp !== null && price !== null && mrp < price) back(ret, `${old.sku}: MRP cannot be lower than the selling price.`, "error");
+    const stock = z.coerce.number().int().min(0).max(100000).safeParse(get("stock") || 0);
+    if (!stock.success) back(ret, `${old.sku}: stock must be a whole number.`, "error");
+    rows.push({ id, product_id: old.product_id as string, ...v.data!, price_paise: price, mrp_paise: mrp, stock: stock.data!, active: get("active") === "on" });
+  }
+
+  let changed = 0;
+  for (const r of rows) {
+    const old = before.get(r.id)!;
+    const same = old.label === r.label && old.sku === r.sku && old.sort === r.sort && old.price_paise === r.price_paise && old.mrp_paise === r.mrp_paise && old.stock === r.stock && old.active === r.active;
+    if (same) continue;
+    const { id, product_id, ...fields } = r;
+    const { error } = await db.from("product_variants").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", id).eq("product_id", product_id);
+    if (error) back(ret, error.code === "23505" ? `SKU ${r.sku} is already used.` : `Could not save ${r.sku}: ${error.message}` + (changed ? ` (${changed} saved before this)` : ""), "error");
+    if (old.stock !== r.stock) {
+      await db.from("inventory_transactions").insert({ variant_id: id, sku: r.sku, delta: r.stock - (old.stock as number), reason: "correction", note: "Edited in admin", actor: user.id });
+    }
+    await logActivity(db, user, "variant.update", "variant", id, { sku: r.sku, price: r.price_paise, mrp: r.mrp_paise, stock: r.stock, before: old });
+    changed++;
+  }
+  refresh();
+  back(ret, changed ? `Saved ${changed} pack size${changed === 1 ? "" : "s"}.` : "No changes to save.");
+}
+
 export async function deleteVariant(form: FormData) {
   const { db, user } = await requireAdmin();
   const productId = uuid.parse(form.get("product_id"));

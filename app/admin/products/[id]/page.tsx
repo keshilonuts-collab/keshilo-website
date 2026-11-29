@@ -6,7 +6,7 @@ import { PRODUCT_SELECT, type ProductRow } from "@/lib/catalog";
 import { Badge, Field, Flash, PageHead, Panel } from "@/components/admin/ui";
 import { ProductFields } from "@/components/admin/ProductFields";
 import { Submit } from "@/components/admin/Submit";
-import { addImage, deleteVariant, imageAction, saveVariant, updateProduct } from "../actions";
+import { addImage, deleteVariant, imageAction, saveVariant, saveVariantsBulk, updateProduct } from "../actions";
 
 const r = (p: number | null) => (p === null ? "" : String(p / 100));
 
@@ -26,23 +26,28 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
       <Flash ok={sp.ok} error={sp.error} />
 
       <Panel title="Pack sizes, prices & stock" className="mb-6">
-        <p className="mb-4 text-[13px] text-muted">Prices in rupees. Leave price empty to show “Price coming soon”. Customers can only buy packs that have a price and stock.</p>
+        <p className="mb-4 text-[13px] text-muted">Prices in rupees. Fill in all sizes, then press <b>Save all pack sizes</b> once. Leave price empty to show “Price on request”. Customers can only buy packs that have a price and stock.</p>
         <div className="space-y-3">
-          {variants.map((v) => (
-            <form key={v.id} action={saveVariant} className="grid grid-cols-2 items-end gap-3 rounded-xl border border-line p-3 sm:grid-cols-4 lg:grid-cols-[90px_1.3fr_1fr_1fr_90px_70px_auto]">
-              <input type="hidden" name="product_id" value={p.id} /><input type="hidden" name="variant_id" value={v.id} />
-              <Field label="Size" name="label" defaultValue={v.label} required maxLength={20} />
-              <Field label="SKU" name="sku" defaultValue={v.sku} required maxLength={40} className="font-mono" />
-              <Field label="Price ₹" name="price" defaultValue={r(v.price_paise)} inputMode="decimal" placeholder="—" />
-              <Field label="MRP ₹" name="mrp" defaultValue={r(v.mrp_paise)} inputMode="decimal" placeholder="—" />
-              <Field label="Stock" name="stock" type="number" min={0} defaultValue={v.stock} />
-              <Field label="Order" name="sort" type="number" min={0} max={99} defaultValue={v.sort} />
-              <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-4 lg:col-span-1">
-                <label className="flex items-center gap-1.5 text-[13px]"><input type="checkbox" name="active" defaultChecked={v.active} className="accent-[#173A26]" />On</label>
-                <Submit>Save</Submit>
+          {variants.length > 0 && (
+            <form action={saveVariantsBulk} className="space-y-3">
+              <input type="hidden" name="return" value={`/admin/products/${p.id}`} />
+              {variants.map((v) => (
+                <div key={v.id} className="grid grid-cols-2 items-end gap-3 rounded-xl border border-line p-3 sm:grid-cols-4 lg:grid-cols-[90px_1.3fr_1fr_1fr_90px_70px_auto]">
+                  <input type="hidden" name="ids" value={v.id} />
+                  <Field label="Size" name={`label_${v.id}`} defaultValue={v.label} required maxLength={20} />
+                  <Field label="SKU" name={`sku_${v.id}`} defaultValue={v.sku} required maxLength={40} className="font-mono" />
+                  <Field label="Price ₹" name={`price_${v.id}`} defaultValue={r(v.price_paise)} inputMode="decimal" placeholder="—" />
+                  <Field label="MRP ₹" name={`mrp_${v.id}`} defaultValue={r(v.mrp_paise)} inputMode="decimal" placeholder="—" />
+                  <Field label="Stock" name={`stock_${v.id}`} type="number" min={0} defaultValue={v.stock} />
+                  <Field label="Order" name={`sort_${v.id}`} type="number" min={0} max={99} defaultValue={v.sort} />
+                  <label className="flex min-h-[44px] items-center gap-1.5 text-[13px]"><input type="checkbox" name={`active_${v.id}`} defaultChecked={v.active} className="accent-[#173A26]" />On</label>
+                </div>
+              ))}
+              <div className="sticky bottom-3 z-10 flex justify-end">
+                <Submit className="shadow-lg">Save all pack sizes</Submit>
               </div>
             </form>
-          ))}
+          )}
           {variants.map((v) => (
             <form key={`d-${v.id}`} action={deleteVariant} className="hidden" id={`del-${v.id}`}><input type="hidden" name="product_id" value={p.id} /><input type="hidden" name="variant_id" value={v.id} /></form>
           ))}
