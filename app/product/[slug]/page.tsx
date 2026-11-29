@@ -9,6 +9,8 @@ import { currentUser } from "@/lib/supabase/server";
 import { STORE } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { Stars } from "@/components/home/Sections";
+import { Breadcrumbs } from "@/components/Seo";
+import { abs } from "@/lib/site";
 import { BuyBox } from "./BuyBox";
 import { Gallery } from "./Gallery";
 import { ReviewForm } from "./ReviewForm";
@@ -50,12 +52,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: product.images,
+    image: product.images.map((src) => (src.startsWith("/") ? abs(src) : src)),
+    url: abs(`/product/${product.slug}`),
+    sku: product.variants[0]?.sku,
+    category: CATEGORY_LABEL[product.category],
     description: product.description,
     brand: { "@type": "Brand", name: STORE.name },
     ...(priced.length ? {
       offers: priced.map((v) => ({
-        "@type": "Offer", sku: v.sku, name: `${product.name} ${v.label}`, priceCurrency: "INR", price: ((v.pricePaise as number) / 100).toFixed(2),
+        "@type": "Offer", sku: v.sku, url: abs(`/product/${product.slug}`), itemCondition: "https://schema.org/NewCondition", name: `${product.name} ${v.label}`, priceCurrency: "INR", price: ((v.pricePaise as number) / 100).toFixed(2),
         availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       })),
     } : {}),
@@ -65,9 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <section className="wrap pb-6 pt-6 sm:py-8">
-        <nav className="mb-5 text-[13px] text-muted" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-forest">Home</Link> / <Link href={`/category/${product.category}`} className="hover:text-forest">{CATEGORY_LABEL[product.category]}</Link> / <span className="text-ink">{product.name}</span>
-        </nav>
+        <Breadcrumbs className="mb-5" items={[{ name: CATEGORY_LABEL[product.category], href: `/category/${product.category}` }, { name: product.name, href: `/product/${product.slug}` }]} />
         <div className="grid gap-8 md:grid-cols-2 md:gap-12">
           <Gallery images={product.images} name={product.name} slug={product.slug} />
           <div>

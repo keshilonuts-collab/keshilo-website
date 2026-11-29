@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BulkForm } from "./BulkForm";
+import { Breadcrumbs, Faq } from "@/components/Seo";
+import { bulkFaq } from "@/lib/faq";
 import { BagIcon, BoxIcon, GemIcon, HeartIcon, LeafIcon, StarIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -38,9 +40,10 @@ export default function BulkOrder() {
   return (
     <>
       <section className="relative overflow-hidden bg-forest-deep text-cream">
-        <Image src="/images/gifting-wide.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-35" />
+        <Image src="/images/gifting-wide.webp" alt="Keshilo dry fruit gift box with ribbon" fill priority sizes="100vw" className="object-cover opacity-35" />
         <div className="absolute inset-0 bg-gradient-to-r from-forest-deep via-forest-deep/85 to-forest-deep/30" />
         <div className="wrap relative py-14 sm:py-20">
+          <Breadcrumbs items={[{ name: "Bulk & custom gifting", href: "/bulk-order" }]} tone="dark" className="mb-6" />
           <p className="eyebrow !text-gold-light">Bulk orders only</p>
           <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">Custom gift boxes for weddings, parties &amp; Diwali</h1>
           <p className="mt-4 max-w-xl text-cream/80">Personalise Keshilo dry fruit boxes with names, your logo, a message card and the mix you like. Customisation is available on bulk orders.</p>
@@ -97,13 +100,14 @@ export default function BulkOrder() {
       <section id="enquiry" className="wrap scroll-mt-28 pb-6">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div className="lg:sticky lg:top-28">
-            <Image src="/brand/tota.webp" alt="" width={425} height={720} className="h-40 w-auto" />
+            <Image src="/brand/tota.webp" alt="Tota, the Keshilo parrot" width={425} height={720} className="h-40 w-auto" />
             <h2 className="h-display mt-3 text-2xl sm:text-3xl">Send a bulk enquiry</h2>
             <p className="mt-2 text-muted">Tell us a little about your event. The more details you share, the faster we can send options. Plan early for weddings and Diwali — those weeks fill up fast.</p>
           </div>
           <BulkForm />
         </div>
       </section>
+      <Faq items={bulkFaq()} title="Bulk & custom gifting: questions" eyebrow="Before you order" />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Seo";
 
 export const metadata: Metadata = { title: "About us", description: "The story behind Keshilo Nuts: premium almonds, cashews, raisins, walnuts, dates and pistachios, packed fresh in resealable pouches.", alternates: { canonical: "/about" } };
 
@@ -16,6 +17,7 @@ export default function AboutPage() {
     <section className="wrap py-12">
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
+          <Breadcrumbs className="mb-4" items={[{ name: "Our story", href: "/about" }]} />
           <p className="eyebrow">Our story</p>
           <h1 className="h-display mt-3 text-4xl">A taste of <span className="font-serif font-semibold italic text-gold-dark">nature’s finest</span></h1>
           <p className="mt-5 text-[16px] leading-relaxed text-muted">Keshilo Nuts was started to make premium dry fruits easy to buy and easy to trust — good enough to keep at home and nice enough to gift.</p>

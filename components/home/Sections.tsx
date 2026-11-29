@@ -98,7 +98,7 @@ export function Reels({ reels, instagram }: { reels: Reel[]; instagram: string }
             </ul>
           ) : (
             <a href={instagramUrl(instagram)} target="_blank" rel="noopener noreferrer" className="group relative flex min-h-[220px] items-center overflow-hidden rounded-2xl">
-              <Image src="/images/promo-falling.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 70vw" className="object-cover opacity-60 transition duration-700 group-hover:scale-105" />
+              <Image src="/images/promo-falling.webp" alt="Almonds, cashews and pistachios falling into a bowl" fill sizes="(max-width: 1024px) 100vw, 70vw" className="object-cover opacity-60 transition duration-700 group-hover:scale-105" />
               <span className="relative px-6 font-serif text-2xl italic text-cream sm:text-3xl">Fresh reels are on their way.<br /><span className="text-gold-light">Follow us on Instagram →</span></span>
             </a>
           )}
@@ -126,7 +126,7 @@ export function ShopTheLook({ reels, products }: { reels: Reel[]; products: Prod
               {r.productSlugs.flatMap((s) => { const p = bySlug.get(s); return p ? [p] : []; }).map((p) => (
                 <li key={p.slug}>
                   <Link href={`/product/${p.slug}`} className="flex items-center gap-3 p-3 hover:bg-cream">
-                    <Image src={p.image} alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
+                    <Image src={p.image} alt={p.name} width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
                     <span className="flex-1 text-[14px] font-semibold text-forest">{p.name}</span>
                     <ArrowIcon className="h-4 w-4 text-muted" />
                   </Link>

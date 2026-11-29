@@ -49,7 +49,7 @@ export function Shutter() {
           <div className="absolute inset-0 bg-[repeating-linear-gradient(180deg,#1b4a30_0px,#1b4a30_26px,#0f2a1b_26px,#0f2a1b_30px,#24583a_30px,#24583a_32px)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(233,205,130,.14),transparent_65%)]" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-            <Image src="/brand/logo-3d.webp" alt="" width={720} height={547} className="h-auto w-56 drop-shadow-[0_10px_30px_rgba(0,0,0,.5)] sm:w-72" />
+            <Image src="/brand/logo-3d.webp" alt="Keshilo Nuts logo" width={720} height={547} className="h-auto w-56 drop-shadow-[0_10px_30px_rgba(0,0,0,.5)] sm:w-72" />
             <p className="mt-3 font-display text-[11px] uppercase tracking-[0.45em] text-gold-light sm:text-[13px]">Scroll to open</p>
             <span className="h-10 w-px animate-pulse bg-gradient-to-b from-gold to-transparent" />
           </div>

@@ -182,7 +182,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
         </fieldset>
         {shop.giftBag.enabled && (
           <fieldset className="card flex gap-4 p-5 sm:p-6">
-            <Image src="/brand/tota.webp" alt="" width={425} height={720} className="h-20 w-auto shrink-0" />
+            <Image src="/brand/tota.webp" alt="Tota, the Keshilo parrot" width={425} height={720} className="h-20 w-auto shrink-0" />
             <div className="flex-1">
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={gift.on} onChange={(e) => setGift({ ...gift, on: e.target.checked })} className="mt-1 h-5 w-5 accent-[#173A26]" />
@@ -221,7 +221,7 @@ export function CheckoutForm({ addresses, accountEmail }: { addresses: SavedAddr
         <ul className="space-y-3">
           {rows.map((r) => (
             <li key={r.sku} className="flex items-center gap-3 text-[14px]">
-              <Image src={r.image} alt="" width={48} height={48} className="h-12 w-12 rounded-md object-cover" />
+              <Image src={r.image} alt={`${r.name} ${r.label}`} width={48} height={48} className="h-12 w-12 rounded-md object-cover" />
               <span className="flex-1">{r.name}<br /><span className="text-muted">{r.label} × {r.qty}</span></span>
               <span className="font-semibold tabular-nums">{rupees(r.linePaise)}</span>
             </li>

@@ -13,7 +13,7 @@ export function Logo({ size = "md", layout = "row", className = "" }: { size?: "
   const h = size === "lg" ? 56 : size === "sm" ? 38 : 46;
   return (
     <span className={`inline-flex items-center gap-2 ${className}`} aria-label="Keshilo Nuts">
-      <Image src="/brand/mark-3d.webp" alt="" width={360} height={291} style={{ height: h, width: "auto" }} priority />
+      <Image src="/brand/mark-3d.webp" alt="Keshilo Nuts logo" width={360} height={291} style={{ height: h, width: "auto" }} priority />
       <Image src="/brand/word-3d.webp" alt="Keshilo Nuts" width={600} height={154} style={{ height: Math.round(h * 0.62), width: "auto" }} priority />
     </span>
   );

@@ -19,7 +19,7 @@ export function Gallery({ images, name, slug }: { images: string[]; name: string
           {list.map((src, k) => (
             <button key={src + k} onClick={() => setI(k)} aria-label={`Show image ${k + 1}`} aria-current={k === i}
               className={`relative h-20 w-20 overflow-hidden rounded-xl border-2 ${k === i ? "border-gold" : "border-transparent opacity-75"}`}>
-              <Image src={src} alt="" fill sizes="80px" className="object-cover" unoptimized={remote(src)} />
+              <Image src={src} alt={`${name} thumbnail ${k + 1}`} fill sizes="80px" className="object-cover" unoptimized={remote(src)} />
             </button>
           ))}
         </div>

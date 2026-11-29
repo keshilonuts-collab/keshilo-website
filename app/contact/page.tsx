@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSettings } from "@/lib/settings";
 import { instagramUrl, whatsappUrl } from "@/lib/config";
 import { InstagramIcon, PhoneIcon, WhatsAppIcon } from "@/components/Icons";
+import { Breadcrumbs } from "@/components/Seo";
 
 export const metadata: Metadata = { title: "Contact", description: "Call, WhatsApp or email Keshilo Nuts for orders and bulk gifting.", alternates: { canonical: "/contact" } };
 export const revalidate = 300;
@@ -16,6 +17,7 @@ export default async function ContactPage() {
   ];
   return (
     <section className="wrap max-w-3xl py-12">
+      <Breadcrumbs className="mb-4" items={[{ name: "Contact", href: "/contact" }]} />
       <p className="eyebrow">Help &amp; support</p>
       <h1 className="h-display mt-3 text-4xl">We’re a message away</h1>
       <p className="mt-3 text-muted">Questions about an order, bulk gifting or wholesale? Reach us on any of these.</p>

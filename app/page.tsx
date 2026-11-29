@@ -1,12 +1,20 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
 import { Shutter } from "@/components/home/Shutter";
 import { BrandStory, Categories, Reels, Reviews, ShopTheLook } from "@/components/home/Sections";
 import { BlogTeaser, BrandClose, BulkBand, CollectionRail, NeedTiles, TotaPromo, TrustBadges } from "@/components/home/Store";
 import { Newsletter } from "@/components/home/Newsletter";
+import { Faq } from "@/components/Seo";
+import { storeFaq } from "@/lib/faq";
 import { getProducts } from "@/lib/catalog";
 import { getApprovedReviews, getBanners, getBlogPosts, getReels } from "@/lib/content";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import { COLLECTIONS } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: { absolute: "Keshilo Nuts | Premium Dry Fruits Online: Almonds, Cashews, Dates & More" },
+  alternates: { canonical: "/" },
+};
 
 export const revalidate = 60;
 
@@ -33,6 +41,7 @@ export default async function Home() {
       <BlogTeaser posts={posts} />
       <Reviews reviews={reviews} />
       <BulkBand />
+      <Faq items={storeFaq(settings)} />
       {settings.newsletterEnabled && <Newsletter />}
       <BrandClose />
     </>

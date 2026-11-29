@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import type { StoreSettings } from "@/lib/config";
+import { Breadcrumbs } from "@/components/Seo";
 
 /**
  * DRAFT policy text. The owner must review it (with a CA/lawyer if needed)
@@ -83,11 +84,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
-  const p = POLICIES[(await params).slug];
+  const { slug } = await params;
+  const p = POLICIES[slug];
   if (!p) notFound();
   const [s, online] = await Promise.all([getSettings(), onlinePaymentsLive()]);
   return (
     <section className="wrap max-w-3xl py-12">
+      <Breadcrumbs className="mb-4" items={[{ name: "Policies", href: "/policies/shipping" }, { name: p.title, href: `/policies/${slug}` }]} />
       <h1 className="h-display text-3xl">{p.title}</h1>
       <div className="prose-k mt-4">
         {p.body(s, online).map(([h, t]) => (<div key={h}><h2>{h}</h2><p>{linkify(t, s)}</p></div>))}

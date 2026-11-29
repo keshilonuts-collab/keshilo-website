@@ -22,7 +22,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-cream" aria-label={p.name}>
         <Image src={p.image} alt={p.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" priority={priority} unoptimized={remote(p.image)}
           className={`object-cover transition duration-500 ${hover ? "group-hover:opacity-0" : "group-hover:scale-105"}`} />
-        {hover && <Image src={hover} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" unoptimized={remote(hover)} className="object-cover opacity-0 transition duration-500 group-hover:opacity-100" />}
+        {hover && <Image src={hover} alt={`${p.name} pack`} fill sizes="(max-width: 640px) 50vw, 25vw" unoptimized={remote(hover)} className="object-cover opacity-0 transition duration-500 group-hover:opacity-100" />}
         <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
           {p.bestseller && <span className="rounded-md bg-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-light">Bestseller</span>}
           {p.isNew && <span className="rounded-md bg-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-forest-ink">New</span>}

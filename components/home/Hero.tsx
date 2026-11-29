@@ -4,9 +4,12 @@ import type { Banner } from "@/lib/content";
 import { ArrowIcon } from "../Icons";
 import { HeroCarousel } from "./HeroCarousel";
 import { HeroVideo } from "./HeroVideo";
+import { preload } from "react-dom";
 
 export function Hero({ banners }: { banners: Banner[] }) {
   if (banners.length) return <HeroCarousel banners={banners} />;
+  // The video poster is the first big paint on the home page, so fetch it early.
+  preload("/video/keshilo-tota-poster.webp", { as: "image", fetchPriority: "high" });
   // Same side-by-side layout as desktop on every screen: text left, video right.
   return (
     <section className="relative overflow-hidden bg-forest-deep" aria-label="Keshilo Nuts">

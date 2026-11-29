@@ -25,7 +25,7 @@ export function NeedTiles() {
         {(Object.keys(NEEDS) as Need[]).map((n) => (
           <li key={n}>
             <Link href={n === "gifting" ? "/category/gifting" : `/shop?need=${n}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-forest sm:aspect-[5/4]">
-              <Image src={NEED_IMG[n]} alt="" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-110" />
+              <Image src={NEED_IMG[n]} alt={NEEDS[n]} fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-110" />
               <span className="absolute inset-0 bg-gradient-to-t from-forest-ink/85 via-forest-ink/20 to-transparent" />
               <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-3 sm:p-4">
                 <span className="font-display text-[15px] font-bold leading-tight text-cream sm:text-lg">{NEEDS[n]}</span>
@@ -104,8 +104,8 @@ export function BlogTeaser({ posts }: { posts: BlogPost[] }) {
             <Link href={`/blog/${p.slug}`} className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-card">
               <div className="relative aspect-[16/10] bg-cream">
                 {p.cover_url
-                  ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.cover_url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  : <Image src="/images/lifestyle-bowls.webp" alt="" fill sizes="33vw" className="object-cover" />}
+                  ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.cover_url} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  : <Image src="/images/lifestyle-bowls.webp" alt="Bowls of Keshilo dry fruits" fill sizes="33vw" className="object-cover" />}
               </div>
               <div className="p-4">
                 <p className="text-[12px] text-muted">{new Date(p.published_at ?? p.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p>
@@ -133,7 +133,7 @@ export function BulkBand() {
           </ul>
           <Link href="/bulk-order" className="btn-gold mt-6">Plan your custom gifts <ArrowIcon className="h-4 w-4" /></Link>
         </div>
-        <Image src="/images/gifting-wide.webp" alt="" width={1200} height={800} className="pointer-events-none absolute -right-10 bottom-0 hidden w-[48%] max-w-[520px] rounded-tl-3xl opacity-95 md:block" />
+        <Image src="/images/gifting-wide.webp" alt="Keshilo dry fruit gift box" width={1200} height={800} className="pointer-events-none absolute -right-10 bottom-0 hidden w-[48%] max-w-[520px] rounded-tl-3xl opacity-95 md:block" />
       </div>
     </section>
   );

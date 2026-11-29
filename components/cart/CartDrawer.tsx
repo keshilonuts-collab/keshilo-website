@@ -39,7 +39,7 @@ export function CartDrawer() {
               {toFree > 0 && <p className="rounded-xl bg-forest-soft px-4 py-2.5 text-[13px] text-forest">Add <b>{rupees(toFree)}</b> more for free delivery</p>}
               {rows.map((r) => (
                 <div key={r.sku} className="card flex gap-3 p-3">
-                  <Image src={r.image} alt="" width={80} height={80} className="h-20 w-20 rounded-lg object-cover" />
+                  <Image src={r.image} alt={`${r.name} ${r.label}`} width={80} height={80} className="h-20 w-20 rounded-lg object-cover" />
                   <div className="flex flex-1 flex-col">
                     <div className="flex justify-between gap-2">
                       <div>

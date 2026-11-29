@@ -1,4 +1,7 @@
 import { getBlogPosts } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/Seo";
+import { instagramUrl } from "@/lib/config";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -38,13 +41,13 @@ const dm = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${STORE.name} | Premium Dry Fruits`, template: `%s | ${STORE.name}` },
-  description: "Keshilo Nuts: premium almonds, cashews, raisins, walnuts, dates and pistachios in 50 g, 100 g and 250 g packs. A taste of nature’s finest.",
-  alternates: { canonical: "/" },
+  description: "Buy premium almonds, cashews, raisins, walnuts, dates and pistachios online from Keshilo Nuts. Fresh 50 g, 100 g and 250 g resealable packs, delivered across India. Order on WhatsApp.",
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: { type: "website", siteName: STORE.name, locale: "en_IN", images: [{ url: "/images/pouches.webp", width: 1196, height: 725 }] },
   twitter: { card: "summary_large_image" },
 };
@@ -64,6 +67,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${cinzel.variable} ${cormorant.variable} ${dm.variable}`}>
       <body>
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "OnlineStore", "@id": `${SITE_URL}/#store`, name: STORE.name, url: SITE_URL,
+              logo: `${SITE_URL}/brand/logo-3d.webp`, image: `${SITE_URL}/images/pouches.webp`,
+              description: "Premium almonds, cashews, raisins, walnuts, dates and pistachios in 50 g, 100 g and 250 g resealable packs, delivered across India.",
+              ...(settings.instagram ? { sameAs: [instagramUrl(settings.instagram)] } : {}),
+              ...(settings.email ? { email: settings.email } : {}),
+              ...(settings.phone ? { telephone: settings.phone.replace(/\s/g, ""), contactPoint: { "@type": "ContactPoint", telephone: settings.phone.replace(/\s/g, ""), contactType: "customer service", areaServed: "IN", availableLanguage: ["en", "hi"] } } : {}),
+              areaServed: "IN",
+            },
+            {
+              "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: STORE.name, url: SITE_URL, inLanguage: "en-IN", publisher: { "@id": `${SITE_URL}/#store` },
+              potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/shop?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+            },
+          ],
+        }} />
         <CartProvider catalog={lite} shop={shop}>
           <SiteChrome
             header={<Header online={online} s={settings} hasBlog={hasBlog} />}

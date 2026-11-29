@@ -11,7 +11,7 @@ export function BulkForm() {
   if (state.ok) {
     return (
       <div className="card p-8 text-center" role="status">
-        <Image src="/brand/tota.webp" alt="" width={425} height={720} className="mx-auto h-36 w-auto" />
+        <Image src="/brand/tota.webp" alt="Tota, the Keshilo parrot" width={425} height={720} className="mx-auto h-36 w-auto" />
         <h2 className="mt-3 font-display text-2xl font-bold text-forest">Thank you!</h2>
         <p className="mt-2 text-muted">{state.message}</p>
       </div>
