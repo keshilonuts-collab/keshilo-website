@@ -40,7 +40,11 @@ export function AuthForm() {
         setMsg({ ok: true, text: "If that email has an account, a reset link is on its way." });
       }
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : "Something went wrong" });
+      const raw = err instanceof Error ? err.message : "";
+      // An HTML page instead of JSON means the login server (Supabase) is paused, down or misconfigured.
+      const unreachable = /not valid JSON|Unexpected token|Failed to fetch|NetworkError|Load failed/i.test(raw);
+      setMsg({ ok: false, text: unreachable ? "We can’t reach the login server right now. Please try again in a few minutes." : raw || "Something went wrong" });
+      if (unreachable) console.error("Supabase auth unreachable:", raw);
     } finally {
       setBusy(false);
     }

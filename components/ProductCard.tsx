@@ -3,16 +3,14 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { fromPrice } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/categories";
-import { discountPct, rupees } from "@/lib/format";
+import { discountPct } from "@/lib/format";
 import { QuickAdd } from "./QuickAdd";
 import { WishButton } from "./WishButton";
 import { StarIcon } from "./Icons";
 
 export function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
   const from = fromPrice(p);
-  const multi = p.variants.filter((v) => v.active && v.pricePaise !== null).length > 1;
   const off = from?.mrp ? discountPct(from.price, from.mrp) : 0;
-  const save = from?.mrp && from.mrp > from.price ? from.mrp - from.price : 0;
   const outOfStock = from !== null && p.variants.every((v) => v.pricePaise === null || v.stock <= 0);
   const hover = p.images.find((src) => src !== p.image);
   const remote = (s: string) => s.startsWith("http");
@@ -37,19 +35,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
         {p.rating && (
           <p className="mt-1 flex items-center gap-1 text-[12px] text-muted"><StarIcon className="h-3.5 w-3.5 text-gold" />{p.rating.avg.toFixed(1)} <span>({p.rating.count})</span></p>
         )}
-        <div className="mt-2 min-h-[42px]">
-          {from ? (
-            <>
-              <p className="flex flex-wrap items-baseline gap-x-1.5">
-                {multi && <span className="text-[12px] text-muted">From</span>}
-                <span className="text-[16px] font-bold tabular-nums text-forest">{rupees(from.price)}</span>
-                {save > 0 && <s className="text-[12px] tabular-nums text-muted">{rupees(from.mrp!)}</s>}
-              </p>
-              {save > 0 && <p className="text-[12px] font-semibold text-[#128C4B]">Save {rupees(save)}</p>}
-            </>
-          ) : <p className="text-[13px] font-semibold italic text-muted">Price on request</p>}
-        </div>
-        <div className="mt-auto pt-3"><QuickAdd p={p} /></div>
+        <QuickAdd p={p} />
       </div>
     </article>
   );
