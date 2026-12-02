@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-/** Muted, looping brand video. Shows only the poster for reduced-motion users. */
+/**
+ * Muted brand video that plays once and holds its last frame (the pouch shelf), so the tota
+ * does not jump back in. Reduced-motion users see only the poster.
+ */
 export function HeroVideo({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -12,6 +15,6 @@ export function HeroVideo({ className = "" }: { className?: string }) {
   }, []);
   return (
     <video ref={ref} className={className} src="/video/keshilo-tota.mp4" poster="/video/keshilo-tota-poster.webp"
-      muted loop playsInline autoPlay preload="metadata" aria-label="Keshilo tota picking up a pouch of Keshilo dates" />
+      muted playsInline autoPlay preload="metadata" aria-label="Keshilo tota picking up a pouch of Keshilo dates" />
   );
 }
