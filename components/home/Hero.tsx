@@ -19,10 +19,14 @@ export function Hero({ banners }: { banners: Banner[] }) {
   preload(POSTER, { as: "image", fetchPriority: "high" });
   return (
     <section className="relative isolate overflow-hidden bg-forest-deep" aria-label="Keshilo Nuts">
-      {/* Full-bleed background video */}
-      <HeroVideo className="absolute inset-0 -z-20 h-full w-full origin-left scale-[1.22] object-cover object-[50%_38%] sm:scale-110 md:scale-100 md:object-[50%_33%]" />
+      {/* Background video. Phones: the video itself, full-bleed. Desktop: a soft blurred copy that fills the band. */}
+      <HeroVideo decorative className="absolute inset-0 -z-20 h-full w-full origin-left scale-[1.22] object-cover object-[50%_38%] sm:scale-110 md:origin-center md:scale-110 md:object-center md:blur-2xl md:saturate-[1.1]" />
+      {/* Desktop: the whole 9:16 video, not zoomed, with its edges fading into the background (no frame) */}
+      <div className="pointer-events-none absolute inset-y-0 right-[4%] -z-10 hidden aspect-[9/16] md:block lg:right-[8%] [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_bottom,transparent,#000_8%,#000_92%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]">
+        <HeroVideo className="h-full w-full object-cover" />
+      </div>
       {/* Light shade on the left only, so the glass card reads; the tota side stays clear */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-deep/70 via-forest-deep/20 to-transparent md:via-forest-deep/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-deep/70 via-forest-deep/20 to-transparent md:from-forest-deep/60 md:via-forest-deep/25 md:to-forest-deep/10" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-black/25 to-transparent" />
 
       <div className="wrap flex min-h-[330px] items-center py-6 sm:min-h-[460px] sm:py-10 md:min-h-[600px] md:py-14 lg:min-h-[680px]">
