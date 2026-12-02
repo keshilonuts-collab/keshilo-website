@@ -144,7 +144,7 @@ export function BrandClose() {
     <section className="wrap pb-4 pt-10">
       <div className="rounded-3xl bg-forest-deep px-6 py-12 text-center">
         <Image src="/brand/logo-3d.webp" alt="Keshilo Nuts" width={720} height={547} className="mx-auto h-auto w-48 sm:w-64" />
-        <p className="mt-6 font-display text-2xl font-bold tracking-wide text-cream sm:text-4xl">Har mutthi mein Keshilo.</p>
+        <p className="mt-6 font-display text-2xl font-bold tracking-wide text-cream sm:text-4xl">Goodness in Every Bite</p>
         <p className="mt-2 font-serif text-xl italic text-gold-light sm:text-2xl">A taste of nature’s finest</p>
       </div>
     </section>
