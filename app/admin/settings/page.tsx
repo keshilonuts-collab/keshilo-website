@@ -6,14 +6,21 @@ import { saveSettings } from "./actions";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
-  const { data: s } = await adminClient()!.from("store_settings").select("*").eq("id", 1).single();
-  if (!s) return <p>Settings row missing — re-run supabase/schema.sql.</p>;
+  const db = adminClient()!;
+  let { data: s } = await db.from("store_settings").select("*").eq("id", 1).maybeSingle();
+  if (!s) {
+    // Fresh database: create the settings row with its defaults, then show it.
+    await db.from("store_settings").insert({ id: 1 });
+    ({ data: s } = await db.from("store_settings").select("*").eq("id", 1).maybeSingle());
+  }
+  if (!s) return <p className="rounded-xl bg-red-50 p-4 text-red-800">Could not load settings. Check that supabase/schema.sql has been run in Supabase.</p>;
   const rs = (p: number) => String(p / 100);
   return (
     <>
       <PageHead title="Store settings" />
       <Flash ok={sp.ok} error={sp.error} />
-      <form action={saveSettings} className="space-y-6">
+      {/* key: after saving, the form reloads with what is really stored */}
+      <form key={String(s.updated_at ?? "")} action={saveSettings} className="space-y-6">
         <Panel title="How customers order">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex cursor-pointer gap-3 rounded-xl border-2 border-line p-4 has-[:checked]:border-forest has-[:checked]:bg-forest-soft">
