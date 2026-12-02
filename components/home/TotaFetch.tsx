@@ -43,10 +43,11 @@ export function TotaFetch() {
 
   const pack = PACKS[idx];
   return (
-    <div ref={box} className="-mx-6 -mb-6 mt-2 sm:-my-10 sm:-mr-10 sm:ml-0 sm:w-[400px] lg:w-[440px]">
-      <div className="relative">
+    <div ref={box} className="mx-auto mt-6 w-full max-w-[340px] sm:mt-0 sm:w-[320px] lg:w-[360px]">
+      {/* Glass frame around the clip */}
+      <div className="relative rounded-[28px] border border-white/60 bg-white/25 p-2 shadow-[0_24px_60px_-24px_rgba(60,40,10,.55)] backdrop-blur-xl">
       <button type="button" onClick={fetchNext} aria-label={`Tap Tota to fetch another pack. Now showing ${pack.label}.`}
-        className="tota-blend group relative mx-auto block aspect-[600/734] w-full max-w-[420px] overflow-hidden transition active:scale-[.99]">
+        className="group relative block aspect-[600/734] w-full overflow-hidden rounded-[21px] ring-1 ring-black/5 transition active:scale-[.99]">
         {PACKS.map((p, i) => (
           <video key={p.key} ref={(el) => { vids.current[i] = el; }}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${i === idx ? "opacity-100" : "opacity-0"}`}
@@ -62,9 +63,9 @@ export function TotaFetch() {
           👆 Tap Tota for another pack
         </span>
       </div>
-      <p className="-mt-4 pb-6 text-center text-[13px] text-muted sm:pb-10" aria-live="polite">
-        Tota brought: <Link href={`/product/${pack.slug}`} className="font-semibold text-forest underline-offset-2 hover:underline">{pack.label} →</Link>
-      </p>
+        <p className="px-2 pb-1 pt-2.5 text-center text-[13px] text-muted" aria-live="polite">
+          Tota brought: <Link href={`/product/${pack.slug}`} className="font-semibold text-forest underline-offset-2 hover:underline">{pack.label} →</Link>
+        </p>
     </div>
   );
 }

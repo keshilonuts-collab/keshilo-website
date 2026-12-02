@@ -67,15 +67,21 @@ export function TotaPromo({ giftBag }: { giftBag: { enabled: boolean; paise: num
     : "Pick a pouch or a combo, add a note, and we’ll pack it to impress.";
   return (
     <section className="wrap pt-10 sm:pt-14">
-      <div className="relative grid items-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#F7EFDF] via-[#E6D6BA] to-[#D2C0A2] p-6 sm:bg-gradient-to-r sm:via-[#E8D9BE] sm:grid-cols-[1fr_auto] sm:p-10">
-        <div className="relative z-10 max-w-xl">
+      <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-3xl p-5 sm:grid-cols-[1fr_auto] sm:gap-10 sm:p-10 lg:p-12">
+        {/* Soft, blurred scene behind the glass */}
+        <Image src="/video/tota/cashews-end.webp" alt="" aria-hidden fill sizes="(max-width: 640px) 100vw, 1200px" className="-z-20 scale-110 object-cover blur-2xl saturate-[1.2]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-[#FBF4E6]/80 via-[#F1E3C8]/60 to-[#E2CCA3]/50" />
+        <span aria-hidden className="pointer-events-none absolute -left-16 -top-20 -z-10 h-72 w-72 rounded-full bg-gold/30 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-24 right-1/3 -z-10 h-72 w-72 rounded-full bg-forest/15 blur-3xl" />
+
+        {/* Glass text card */}
+        <div className="relative max-w-xl rounded-[24px] border border-white/60 bg-white/35 p-5 shadow-[0_20px_50px_-25px_rgba(60,40,10,.45)] backdrop-blur-xl sm:p-8">
           <p className="eyebrow">Tota says</p>
           <h2 className="h-display mt-2 text-2xl sm:text-4xl">{title}</h2>
-          <p className="mt-3 text-[15px] text-muted sm:text-base">{sub}</p>
+          <p className="mt-3 text-[15px] text-ink/70 sm:text-base">{sub}</p>
           <Link href={giftBag.enabled ? "/shop" : "/category/gifting"} className="btn-primary mt-5">{giftBag.enabled ? "Start shopping" : "Explore gifting"} <ArrowIcon className="h-4 w-4" /></Link>
         </div>
         <TotaFetch />
-        <span className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/20 blur-2xl" />
       </div>
     </section>
   );
