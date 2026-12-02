@@ -1,5 +1,5 @@
 import { adminClient } from "@/lib/supabase/server";
-import { razorpayConfigured } from "@/lib/razorpay";
+import { razorpayConfigured, razorpayEnvStatus } from "@/lib/razorpay";
 import { Check, Field, Flash, PageHead, Panel, TextArea } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { saveSettings } from "./actions";
@@ -72,6 +72,42 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         </Panel>
         <div className="sticky bottom-0 -mx-4 border-t border-line bg-[#F4F1E8]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl"><Submit>Save settings</Submit></div>
       </form>
+      <ServerSetup />
     </>
+  );
+}
+
+/**
+ * Shows which keys this deployment can see — yes/no only, never a value — so a key added in
+ * Vercel but not live yet (wrong name, wrong environment, no redeploy) is obvious.
+ */
+function ServerSetup() {
+  const has = (n: string) => Boolean((process.env[n] ?? "").trim());
+  const rz = razorpayEnvStatus();
+  const rows: Array<[string, boolean, string]> = [
+    ["Supabase URL", has("NEXT_PUBLIC_SUPABASE_URL"), "NEXT_PUBLIC_SUPABASE_URL"],
+    ["Supabase secret key", has("SUPABASE_SERVICE_ROLE_KEY"), "SUPABASE_SERVICE_ROLE_KEY"],
+    [`Razorpay Key ID${rz.keyId ? ` (${rz.mode} mode)` : ""}`, rz.keyId, "NEXT_PUBLIC_RAZORPAY_KEY_ID"],
+    ["Razorpay Key Secret", rz.keySecret, "RAZORPAY_KEY_SECRET"],
+    ["Razorpay webhook secret", rz.webhookSecret, "RAZORPAY_WEBHOOK_SECRET"],
+    ["Order emails (Resend)", has("RESEND_API_KEY"), "RESEND_API_KEY"],
+    ["Instagram import", has("INSTAGRAM_ACCESS_TOKEN"), "INSTAGRAM_ACCESS_TOKEN"],
+  ];
+  const sha = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7);
+  return (
+    <Panel title="Server setup (keys this deployment can see)" className="mt-6">
+      <ul className="divide-y divide-line text-[14px]">
+        {rows.map(([label, ok, name]) => (
+          <li key={name} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span><b className="text-forest">{label}</b> <code className="ml-1 text-[12px] text-muted">{name}</code></span>
+            <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{ok ? "✓ Found" : "✗ Missing"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+        Values are never shown. “Missing” means this live deployment does not have it: check the exact name in Vercel → Settings → Environment Variables, tick <b>Production</b>, then Redeploy.
+        {sha && <> Live build: <code>{sha}</code>{process.env.VERCEL_ENV ? ` (${process.env.VERCEL_ENV})` : ""}.</>}
+      </p>
+    </Panel>
   );
 }

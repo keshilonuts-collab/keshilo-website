@@ -3,7 +3,7 @@ import { notifyOwnerNewOrder } from "@/lib/notify";
 import { checkoutSchema } from "@/lib/checkout-schema";
 import { STORE, whatsappUrl } from "@/lib/config";
 import { buildLines, OrderError, tempReference, totals, whatsappMessage, type OrderLine } from "@/lib/orders";
-import { razorpay } from "@/lib/razorpay";
+import { razorpay, razorpayKeyId } from "@/lib/razorpay";
 import { rateLimit, readJson } from "@/lib/security";
 import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import { adminClient, currentUser } from "@/lib/supabase/server";
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       .maybeSingle();
     if (existing) {
       if (existing.payment_method === "razorpay" && existing.razorpay_order_id && ["pending", "failed"].includes(existing.status)) {
-        return NextResponse.json({ mode: "razorpay", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, razorpayOrderId: existing.razorpay_order_id, amount: existing.total_paise, orderNumber: existing.order_number });
+        return NextResponse.json({ mode: "razorpay", keyId: razorpayKeyId(), razorpayOrderId: existing.razorpay_order_id, amount: existing.total_paise, orderNumber: existing.order_number });
       }
       if (existing.payment_method === "whatsapp") {
         // Same order submitted twice (double tap / slow network): give back the same WhatsApp message.
@@ -148,7 +148,7 @@ export async function POST(req: Request) {
       notes: { order_number: order.order_number },
     });
     await db.from("orders").update({ razorpay_order_id: rOrder.id }).eq("id", order.id);
-    return NextResponse.json({ mode: "razorpay", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, razorpayOrderId: rOrder.id, amount: t.total, orderNumber: order.order_number });
+    return NextResponse.json({ mode: "razorpay", keyId: razorpayKeyId(), razorpayOrderId: rOrder.id, amount: t.total, orderNumber: order.order_number });
   } catch {
     await db.from("orders").update({ status: "failed" }).eq("id", order.id);
     await releaseCoupon();
