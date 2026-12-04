@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { back, logActivity, requireAdmin, safeUrl, toPaise, uploadImage } from "@/lib/admin";
 import { razorpayConfigured } from "@/lib/razorpay";
-import { PREVIEW_COOKIE } from "@/lib/config";
+import { PREVIEW_COOKIE, makePreviewToken } from "@/lib/site-switch";
 
 const P = "/admin/settings";
 
@@ -97,6 +97,6 @@ export async function saveSiteMode(form: FormData) {
 /** Lets the owner look at the real shop while it is switched off (this browser only, 1 day). */
 export async function previewSite() {
   await requireAdmin();
-  (await cookies()).set(PREVIEW_COOKIE, "1", { path: "/", maxAge: 60 * 60 * 24, sameSite: "lax" });
+  (await cookies()).set(PREVIEW_COOKIE, await makePreviewToken(24), { path: "/", maxAge: 60 * 60 * 24, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
   redirect("/");
 }

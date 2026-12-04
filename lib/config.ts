@@ -62,6 +62,3 @@ export function shippingFor(subtotalPaise: number, s: Pick<StoreSettings, "shipp
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, "")}/`;
 export const whatsappUrl = (digits: string, text?: string) =>
   `https://wa.me/${digits.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
-
-/** Cookie that lets an admin see the shop while the website is switched off (this browser only). */
-export const PREVIEW_COOKIE = "keshilo_preview";
