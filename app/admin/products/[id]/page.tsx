@@ -7,10 +7,12 @@ import { Badge, Field, Flash, PageHead, Panel } from "@/components/admin/ui";
 import { ProductFields } from "@/components/admin/ProductFields";
 import { Submit } from "@/components/admin/Submit";
 import { addImage, deleteVariant, imageAction, saveVariant, saveVariantsBulk, updateProduct } from "../actions";
+import { assertAdminPage } from "@/lib/admin";
 
 const r = (p: number | null) => (p === null ? "" : String(p / 100));
 
 export default async function EditProduct({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();

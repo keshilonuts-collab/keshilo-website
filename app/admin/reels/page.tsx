@@ -2,8 +2,10 @@ import { adminClient } from "@/lib/supabase/server";
 import { Badge, Empty, Field, Flash, PageHead, Panel, Select, Check } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { addPost, linkProducts, postAction, refreshInstagram } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Reels({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const db = adminClient()!;
   const [{ data: posts }, { data: products }] = await Promise.all([

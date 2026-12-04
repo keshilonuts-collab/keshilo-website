@@ -3,10 +3,12 @@ import { adminClient } from "@/lib/supabase/server";
 import { rupees } from "@/lib/format";
 import { ORDER_STATUSES, STATUS_LABEL, STATUS_TONE, type OrderStatus } from "@/lib/order-status";
 import { Badge, Empty, PageHead, Panel, Table } from "@/components/admin/ui";
+import { assertAdminPage } from "@/lib/admin";
 
 const PER = 30;
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const status = (ORDER_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "";
   const q = (sp.q ?? "").trim().slice(0, 40);

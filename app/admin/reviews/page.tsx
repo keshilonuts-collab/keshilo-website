@@ -4,10 +4,12 @@ import { Badge, Empty, Field, Flash, PageHead, Panel, Select, TextArea } from "@
 import { Submit } from "@/components/admin/Submit";
 import { Stars } from "@/components/home/Sections";
 import { addReview, reviewAction } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 const TABS = ["pending", "approved", "hidden"] as const;
 
 export default async function Reviews({ searchParams }: { searchParams: Promise<{ status?: string; ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const tab = (TABS as readonly string[]).includes(sp.status ?? "") ? sp.status! : "pending";
   const db = adminClient()!;

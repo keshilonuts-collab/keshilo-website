@@ -10,7 +10,29 @@ const MAIN_ORIGIN = "https://www.keshilonuts.in";
 const SESSION_PATHS = /^\/(account|admin|checkout|api\/checkout|product)(\/|$)/;
 // Still reachable while the website is switched off: the admin panel, sign-in (so the owner can
 // switch it back on), the offline page itself, and the Razorpay webhook (payments already made).
-const ALWAYS_OPEN = /^\/(admin|account|offline|api\/razorpay\/webhook|robots\.txt|sitemap\.xml)(\/|$)/;
+const ALWAYS_OPEN = /^\/(admin|account|offline|api\/razorpay\/webhook|api\/preview-exit|robots\.txt|sitemap\.xml)(\/|$)/;
+
+// Who is an admin, cached briefly per server instance (role changes apply within a minute).
+const roleCache = new Map<string, { admin: boolean; at: number }>();
+async function isAdmin(userId: string): Promise<boolean> {
+  const hit = roleCache.get(userId);
+  if (hit && Date.now() - hit.at < 60_000) return hit.admin;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return false;
+  try {
+    const headers: Record<string, string> = { apikey: key };
+    if (!key.startsWith("sb_")) headers.Authorization = `Bearer ${key}`;
+    const r = await fetch(`${url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role`, { headers, cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const rows = r.ok ? ((await r.json()) as Array<{ role?: string }>) : [];
+    const admin = rows[0]?.role === "admin";
+    roleCache.set(userId, { admin, at: Date.now() });
+    if (roleCache.size > 500) roleCache.clear();
+    return admin;
+  } catch {
+    return false; // fail closed: never show the admin panel when its owner can't be confirmed
+  }
+}
 
 // Keeps the Supabase login session fresh. Does nothing until Supabase is configured.
 export async function middleware(req: NextRequest) {
@@ -46,7 +68,13 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  const { data: { user } } = await sb.auth.getUser();
+
+  // Admin panel is for the owner only. Everyone else gets a plain 404 from here, before any admin
+  // page runs, so nothing about the panel (not even its HTML) ever reaches them.
+  if (path.startsWith("/admin") && !(user && (await isAdmin(user.id)))) {
+    return NextResponse.rewrite(new URL("/denied", req.url), { status: 404, headers: { "X-Robots-Tag": "noindex" } });
+  }
   return res;
 }
 

@@ -19,7 +19,8 @@ export function SiteChrome({ header, footer, demo, offline, children }: { header
   const bar = path.startsWith("/product/") || path === "/checkout";
   return (
     <div className={bar ? "pb-[84px] lg:pb-0" : ""}>
-      {offline?.on && !ALWAYS_OPEN.test(path) && <p className="bg-red-700 px-4 py-1.5 text-center text-[12px] font-semibold text-white">Website is OFF for visitors. You are previewing it. <a href="/admin/settings" className="underline">Switch it on</a></p>}
+      {/* Only ever seen by the owner: while the shop is off, customers are served the offline page by the server. */}
+      {offline?.on && !ALWAYS_OPEN.test(path) && <p className="bg-forest-ink px-4 py-1.5 text-center text-[12px] font-semibold text-gold-light">Preview: the shop is closed to customers, only you can see this. <a href="/api/preview-exit" className="underline">Exit preview</a></p>}
       {demo && <p className="bg-gold-light px-4 py-1.5 text-center text-[12px] font-semibold text-forest-ink">Demo mode: prices shown are samples, not real prices.</p>}
       {header}
       <main id="main" className="min-h-[60vh]">{children}</main>

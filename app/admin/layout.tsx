@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { notFound } from "next/navigation";
 import { adminClient, currentUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -26,12 +26,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return <Gate title="Connect the database first">The admin panel needs Supabase. Follow “Step 2 — Supabase” in README.md, add the keys to <code>.env.local</code>, and restart the site.</Gate>;
   }
   const user = await currentUser();
-  if (!user) return <Gate title="Please sign in"><Link href="/account?next=/admin" className="btn-primary mt-3">Sign in</Link></Gate>;
+  // Owner only: anyone else (signed out, or a customer account) gets a plain "page not found",
+  // so the admin panel is invisible to the public. The owner signs in at /account → "Admin panel".
+  if (!user) notFound();
   const { data, error } = await adminClient()!.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (error) {
     console.error("[admin] profile lookup failed:", error.code, error.message, error.details, error.hint);
     return <Gate title="Database connection problem">Could not check admin access: <code className="break-all text-red-700">{error.message || error.code || "no response from Supabase (check the secret key)"}</code><br />Check SUPABASE_SERVICE_ROLE_KEY in .env.local and restart <code>npm run dev</code>.</Gate>;
   }
-  if (data?.role !== "admin") return <Gate title="No access">This account ({user.email}) is not an admin yet. <Link href="/" className="font-semibold text-forest underline">Back to shop</Link></Gate>;
+  if (data?.role !== "admin") notFound();
   return <AdminShell email={user.email ?? ""}>{children}</AdminShell>;
 }

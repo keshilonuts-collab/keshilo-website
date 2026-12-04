@@ -1,6 +1,7 @@
+import { cache } from "react";
 import "server-only";
 import crypto from "node:crypto";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { adminClient, currentUser } from "./supabase/server";
 
 /**
@@ -16,6 +17,20 @@ export async function requireAdmin() {
   if (data?.role !== "admin") redirect("/");
   return { db, user };
 }
+
+/**
+ * Guard for admin PAGES (second lock after the middleware). Next.js renders a page in parallel
+ * with its layout, so a check in the layout alone does not stop the page's data from being sent.
+ * Every admin page calls this first; anyone who is not the owner gets a 404.
+ */
+export const assertAdminPage = cache(async () => {
+  const user = await currentUser();
+  const db = adminClient();
+  if (!user || !db) notFound();
+  const { data } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (data?.role !== "admin") notFound();
+  return { db, user };
+});
 
 type Db = NonNullable<ReturnType<typeof adminClient>>;
 

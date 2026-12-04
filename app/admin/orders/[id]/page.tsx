@@ -8,8 +8,10 @@ import { Badge, Field, Flash, PageHead, Panel, TextArea } from "@/components/adm
 import { Submit } from "@/components/admin/Submit";
 import { WhatsAppIcon } from "@/components/Icons";
 import { saveShipping, setStatus } from "../actions";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();

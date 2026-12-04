@@ -4,10 +4,12 @@ import { getSettings, onlinePaymentsLive } from "@/lib/settings";
 import { rupees } from "@/lib/format";
 import { STATUS_LABEL, STATUS_TONE, type OrderStatus } from "@/lib/order-status";
 import { Badge, Empty, PageHead, Panel } from "@/components/admin/ui";
+import { assertAdminPage } from "@/lib/admin";
 
 const COUNTED = ["confirmed", "paid", "packed", "shipped", "delivered"];
 
 export default async function Overview() {
+  await assertAdminPage();
   const db = adminClient()!;
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const today = new Date(); today.setHours(0, 0, 0, 0);

@@ -3,10 +3,12 @@ import { adminClient } from "@/lib/supabase/server";
 import { rupees } from "@/lib/format";
 import { whatsappUrl } from "@/lib/config";
 import { Badge, Empty, PageHead, Panel, Table } from "@/components/admin/ui";
+import { assertAdminPage } from "@/lib/admin";
 
 const COUNTED = ["confirmed", "paid", "packed", "shipped", "delivered"];
 
 export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await assertAdminPage();
   const q = ((await searchParams).q ?? "").trim().toLowerCase().slice(0, 40);
   const db = adminClient()!;
   const [{ data: orders }, { data: profiles }, { count: subs }] = await Promise.all([

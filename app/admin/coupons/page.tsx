@@ -3,8 +3,10 @@ import { rupees } from "@/lib/format";
 import { Badge, Empty, Field, Flash, PageHead, Panel, Select, Table } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { createCoupon, deleteCoupon, toggleCoupon } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Coupons({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const { data } = await adminClient()!.from("coupons").select("*").order("created_at", { ascending: false });
   return (

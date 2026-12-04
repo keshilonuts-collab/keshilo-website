@@ -5,8 +5,10 @@ import { PRODUCT_SELECT, mapProduct, type ProductRow } from "@/lib/catalog";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { rupees } from "@/lib/format";
 import { Badge, Empty, Flash, LinkBtn, PageHead, Panel } from "@/components/admin/ui";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Products({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const db = adminClient()!;
   const { data } = await db.from("products").select(PRODUCT_SELECT).order("sort");

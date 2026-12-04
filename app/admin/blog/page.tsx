@@ -3,10 +3,12 @@ import { adminClient } from "@/lib/supabase/server";
 import { Badge, Check, Empty, Field, Flash, LinkBtn, PageHead, Panel, TextArea } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { deletePost, savePost } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 type Post = { id: string; slug: string; title: string; excerpt: string; cover_url: string; body: string; published: boolean; published_at: string | null; updated_at: string };
 
 export default async function BlogAdmin({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; edit?: string; new?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const db = adminClient()!;
   const { data, error } = await db.from("blog_posts").select("*").order("updated_at", { ascending: false }).limit(200);

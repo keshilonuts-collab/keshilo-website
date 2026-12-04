@@ -3,8 +3,10 @@ import { razorpayConfigured, razorpayEnvStatus } from "@/lib/razorpay";
 import { Check, Field, Flash, PageHead, Panel, TextArea } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { previewSite, saveSettings, saveSiteMode } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const db = adminClient()!;
   let { data: s } = await db.from("store_settings").select("*").eq("id", 1).maybeSingle();

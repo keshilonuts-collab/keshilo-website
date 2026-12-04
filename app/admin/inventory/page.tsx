@@ -3,11 +3,13 @@ import { adminClient } from "@/lib/supabase/server";
 import { Empty, Flash, PageHead, Panel, Table } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { adjustStock, saveVariantsBulk } from "../products/actions";
+import { assertAdminPage } from "@/lib/admin";
 
 type V = { id: string; sku: string; label: string; price_paise: number | null; mrp_paise: number | null; stock: number; active: boolean; sort: number; product_id: string; products: { name: string; sort: number } | null };
 const r = (p: number | null) => (p === null ? "" : String(p / 100));
 
 export default async function Inventory({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const db = adminClient()!;
   const [{ data: vs }, { data: tx }] = await Promise.all([

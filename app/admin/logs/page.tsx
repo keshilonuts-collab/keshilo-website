@@ -1,7 +1,9 @@
 import { adminClient } from "@/lib/supabase/server";
 import { Empty, PageHead, Panel, Table } from "@/components/admin/ui";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Logs() {
+  await assertAdminPage();
   const { data } = await adminClient()!.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(200);
   return (
     <>

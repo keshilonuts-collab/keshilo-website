@@ -5,6 +5,7 @@ import { Badge, Empty, Flash, PageHead, Panel } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { WhatsAppIcon } from "@/components/Icons";
 import { updateEnquiry } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 const STATUSES = ["new", "contacted", "quoted", "won", "closed"] as const;
 const TONE: Record<string, string> = { new: "bg-amber-100 text-amber-900", contacted: "bg-sky-100 text-sky-900", quoted: "bg-indigo-100 text-indigo-900", won: "bg-emerald-100 text-emerald-900", closed: "bg-gray-200 text-gray-700" };
@@ -12,6 +13,7 @@ const TONE: Record<string, string> = { new: "bg-amber-100 text-amber-900", conta
 type E = { id: string; name: string; company: string; phone: string; email: string; city: string; occasion: string; quantity: string; message: string; status: string; admin_note: string; created_at: string };
 
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; status?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "";
   let q = adminClient()!.from("bulk_enquiries").select("*").order("created_at", { ascending: false }).limit(200);

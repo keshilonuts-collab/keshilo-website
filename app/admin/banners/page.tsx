@@ -2,8 +2,10 @@ import { adminClient } from "@/lib/supabase/server";
 import { Badge, Empty, Field, Flash, PageHead, Panel } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
 import { bannerAction, createBanner } from "./actions";
+import { assertAdminPage } from "@/lib/admin";
 
 export default async function Banners({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await assertAdminPage();
   const sp = await searchParams;
   const { data } = await adminClient()!.from("banners").select("*").order("sort").order("created_at");
   return (
