@@ -10,6 +10,8 @@ type Row = {
   fssai: string; gstin: string; announcement: string; newsletter_enabled: boolean;
   // added by migration 002 (may be missing on older databases)
   gift_bag_enabled?: boolean; gift_bag_paise?: number; gift_bag_label?: string;
+  // added by migration 003
+  site_live?: boolean; offline_image_url?: string; offline_message?: string;
 };
 
 export const getSettings = cache(async (): Promise<StoreSettings> => {
@@ -34,6 +36,9 @@ export const getSettings = cache(async (): Promise<StoreSettings> => {
     giftBagEnabled: data.gift_bag_enabled ?? false,
     giftBagPaise: data.gift_bag_paise ?? 0,
     giftBagLabel: data.gift_bag_label || DEFAULT_SETTINGS.giftBagLabel,
+    siteLive: data.site_live ?? true,
+    offlineImage: data.offline_image_url ?? "",
+    offlineMessage: data.offline_message ?? "",
   };
 });
 

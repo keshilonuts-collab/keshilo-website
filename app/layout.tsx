@@ -90,6 +90,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             header={<Header online={online} s={settings} hasBlog={hasBlog} />}
             footer={<Footer s={settings} hasBlog={hasBlog} />}
             demo={shop.demo}
+            offline={{ on: !settings.siteLive, image: settings.offlineImage, message: settings.offlineMessage, whatsapp: settings.whatsapp, instagram: settings.instagram }}
           >
             {children}
           </SiteChrome>

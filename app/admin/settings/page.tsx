@@ -2,7 +2,7 @@ import { adminClient } from "@/lib/supabase/server";
 import { razorpayConfigured, razorpayEnvStatus } from "@/lib/razorpay";
 import { Check, Field, Flash, PageHead, Panel, TextArea } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/Submit";
-import { saveSettings } from "./actions";
+import { previewSite, saveSettings, saveSiteMode } from "./actions";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -19,6 +19,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <>
       <PageHead title="Store settings" />
       <Flash ok={sp.ok} error={sp.error} />
+      <SiteSwitch key={`site-${String(s.updated_at ?? "")}`} live={s.site_live ?? true} image={s.offline_image_url ?? ""} message={s.offline_message ?? ""} ready={"site_live" in s} />
       {/* key: after saving, the form reloads with what is really stored */}
       <form key={String(s.updated_at ?? "")} action={saveSettings} className="space-y-6">
         <Panel title="How customers order">
@@ -109,5 +110,54 @@ function ServerSetup() {
         {sha && <> Live build: <code>{sha}</code>{process.env.VERCEL_ENV ? ` (${process.env.VERCEL_ENV})` : ""}.</>}
       </p>
     </Panel>
+  );
+}
+
+/** Website on/off switch with the image visitors see while it is off. */
+function SiteSwitch({ live, image, message, ready }: { live: boolean; image: string; message: string; ready: boolean }) {
+  return (
+    <section className={`mb-6 rounded-2xl border-2 p-4 sm:p-5 ${live ? "border-emerald-200 bg-emerald-50/50" : "border-red-200 bg-red-50/60"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-[15px] font-bold text-forest">Website on/off</h2>
+          <p className="text-[13px] text-muted">{live ? "ON: visitors see the shop." : "OFF: visitors see only your image below. The admin panel keeps working."}</p>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-[13px] font-bold ${live ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}`}>{live ? "● LIVE" : "● OFF"}</span>
+      </div>
+      {!ready && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900">One-time setup: run <code>supabase/migrations/003_site_switch.sql</code> in Supabase → SQL Editor, then refresh this page.</p>}
+      <form action={saveSiteMode} className="mt-4 grid gap-4 sm:grid-cols-[1fr_220px]">
+        <div className="grid gap-3">
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-white p-3">
+            <span className="relative inline-flex">
+              <input type="checkbox" name="site_live" defaultChecked={live} className="peer sr-only" />
+              <span className="h-7 w-12 rounded-full bg-red-400 transition peer-checked:bg-emerald-600" />
+              <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+            </span>
+            <span className="text-[14px] font-semibold text-forest">Website is live (turn off to show the image instead)</span>
+          </label>
+          <label className="text-[13px] font-semibold text-muted">Image shown while OFF (JPG, PNG or WebP, up to 5 MB)
+            <input type="file" name="offline_image" accept="image/jpeg,image/png,image/webp,image/avif" className="mt-1 block w-full text-[13px] font-normal" />
+          </label>
+          <Field label="…or image link (https://)" name="offline_image_url" placeholder="https://" />
+          <TextArea label="Message under the image (optional)" name="offline_message" defaultValue={message} maxLength={200} rows={2} placeholder="We’re restocking. Back soon! Order on WhatsApp meanwhile." />
+          {image && <Check label="Remove the current image (show the logo instead)" name="remove_image" />}
+          <div className="flex flex-wrap gap-3">
+            <Submit>Save on/off</Submit>
+          </div>
+        </div>
+        <div>
+          <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-muted">Visitors will see</p>
+          <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl bg-forest-deep p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {image ? <img src={image} alt="Offline image" className="max-h-full max-w-full rounded-lg object-contain" /> : <img src="/brand/logo-3d.webp" alt="" className="w-3/4" />}
+          </div>
+        </div>
+      </form>
+      {!live && (
+        <form action={previewSite} className="mt-3">
+          <button type="submit" className="text-[13px] font-semibold text-forest underline">See the shop as it looks (only in this browser)</button>
+        </form>
+      )}
+    </section>
   );
 }

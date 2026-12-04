@@ -26,6 +26,10 @@ export interface StoreSettings {
   giftBagEnabled: boolean;
   giftBagPaise: number;
   giftBagLabel: string;
+  /** Website on/off switch (migration 003). Off = visitors see the offline image. */
+  siteLive: boolean;
+  offlineImage: string;
+  offlineMessage: string;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -45,6 +49,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   giftBagEnabled: false,
   giftBagPaise: 0,
   giftBagLabel: "Keshilo gift bag",
+  siteLive: true,
+  offlineImage: "",
+  offlineMessage: "",
 };
 
 export function shippingFor(subtotalPaise: number, s: Pick<StoreSettings, "shippingFeePaise" | "freeShippingAbovePaise">): number {
@@ -55,3 +62,6 @@ export function shippingFor(subtotalPaise: number, s: Pick<StoreSettings, "shipp
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, "")}/`;
 export const whatsappUrl = (digits: string, text?: string) =>
   `https://wa.me/${digits.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+
+/** Cookie that lets an admin see the shop while the website is switched off (this browser only). */
+export const PREVIEW_COOKIE = "keshilo_preview";

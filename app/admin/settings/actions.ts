@@ -1,8 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { back, logActivity, requireAdmin, toPaise } from "@/lib/admin";
+import { back, logActivity, requireAdmin, safeUrl, toPaise, uploadImage } from "@/lib/admin";
 import { razorpayConfigured } from "@/lib/razorpay";
+import { PREVIEW_COOKIE } from "@/lib/config";
 
 const P = "/admin/settings";
 
@@ -62,4 +65,38 @@ export async function saveSettings(form: FormData) {
   revalidatePath("/", "layout");
   revalidatePath(P);
   back(P, (core.order_mode === "razorpay" ? "Saved. Online payments (Razorpay) are now ON." : "Saved.") + note);
+}
+
+
+/** Website on/off switch, with the image (and optional message) visitors see while it is off. */
+export async function saveSiteMode(form: FormData) {
+  const { db, user } = await requireAdmin();
+  const live = form.get("site_live") === "on";
+  const message = String(form.get("offline_message") ?? "").trim().slice(0, 200);
+  const { data: cur } = await db.from("store_settings").select("offline_image_url").eq("id", 1).maybeSingle();
+  let image: string = (cur as { offline_image_url?: string } | null)?.offline_image_url ?? "";
+  try {
+    const uploaded = await uploadImage(db, form.get("offline_image"), "site");
+    if (uploaded) image = uploaded;
+    else if (safeUrl(form.get("offline_image_url"))) image = safeUrl(form.get("offline_image_url"));
+  } catch (e) {
+    back(P, e instanceof Error ? e.message : "Could not upload the image.", "error");
+  }
+  if (form.get("remove_image") === "on") image = "";
+  const { error } = await db.from("store_settings").update({ site_live: live, offline_image_url: image, offline_message: message, updated_at: new Date().toISOString() }).eq("id", 1);
+  if (error) {
+    back(P, /site_live|offline_/.test(error.message)
+      ? "The on/off switch needs one database update: run supabase/migrations/003_site_switch.sql in Supabase → SQL Editor, then try again."
+      : `Could not save: ${error.message.slice(0, 160)}`, "error");
+  }
+  await logActivity(db, user, live ? "site.on" : "site.off", "settings", "1", { image: Boolean(image) });
+  revalidatePath("/", "layout");
+  back(P, live ? "Website is ON. Visitors see the shop." : "Website is OFF. Visitors now see your offline image; the admin panel still works.");
+}
+
+/** Lets the owner look at the real shop while it is switched off (this browser only, 1 day). */
+export async function previewSite() {
+  await requireAdmin();
+  (await cookies()).set(PREVIEW_COOKIE, "1", { path: "/", maxAge: 60 * 60 * 24, sameSite: "lax" });
+  redirect("/");
 }

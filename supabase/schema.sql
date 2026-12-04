@@ -618,3 +618,10 @@ grant all on public.blog_posts, public.bulk_enquiries to service_role;
 grant select on public.blog_posts to anon, authenticated;
 grant select on public.bulk_enquiries to authenticated;
 
+
+-- ===== migration 003: website on/off switch =====
+-- 003: Website on/off switch. When site_live is false, visitors see offline_image_url
+-- (and offline_message) instead of the shop. The admin panel keeps working.
+alter table public.store_settings add column if not exists site_live boolean not null default true;
+alter table public.store_settings add column if not exists offline_image_url text not null default '';
+alter table public.store_settings add column if not exists offline_message text not null default '';
