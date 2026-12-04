@@ -28,7 +28,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                   <div className="max-w-lg text-cream">
                     {b.title && <h2 className="font-display text-3xl font-bold leading-tight sm:text-5xl">{b.title}</h2>}
                     {b.subtitle && <p className="mt-3 font-serif text-xl italic text-gold-light sm:text-2xl">{b.subtitle}</p>}
-                    {b.cta_label && <Link tabIndex={k === i ? 0 : -1} href={b.cta_href} className="btn-gold mt-6">{b.cta_label}</Link>}
+                    {b.cta_label && /^\/(?![\/\\])/.test(b.cta_href) && <Link tabIndex={k === i ? 0 : -1} href={b.cta_href} className="btn-gold mt-6">{b.cta_label}</Link>}
                   </div>
                 </div>
               </div>

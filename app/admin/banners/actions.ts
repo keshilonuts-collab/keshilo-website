@@ -16,7 +16,7 @@ export async function createBanner(form: FormData) {
   if (!desktop) back(P, "A desktop image is required.", "error");
   const p = z.object({
     title: z.string().trim().max(80), subtitle: z.string().trim().max(120), cta_label: z.string().trim().max(30),
-    cta_href: z.string().trim().regex(/^\/[A-Za-z0-9/_\-?=&%.]*$/, "Button link must be a page on this site, like /shop"), sort: z.coerce.number().int().min(0).max(99),
+    cta_href: z.string().trim().regex(/^\/(?![\/\\])[A-Za-z0-9/_\-?=&%.]*$/, "Button link must be a page on this site, like /shop"), sort: z.coerce.number().int().min(0).max(99),
   }).safeParse(Object.fromEntries(form));
   if (!p.success) back(P, p.error.issues[0]?.message ?? "Check the form", "error");
   const { data } = await db.from("banners").insert({ ...p.data!, image_desktop: desktop, image_mobile: mobile ?? "", active: true }).select("id").single();
